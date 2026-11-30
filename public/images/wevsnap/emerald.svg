@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Permata / Emerald">
+<path id="Vector" d="M9.375 2.8125H20.625L26.7188 8.90625V21.0938L20.625 27.1875H9.375L3.28125 21.0938V8.90625L9.375 2.8125Z" fill="#2D825F" stroke-width="0.9375" stroke="#205D46"/>
+<path id="Vector_2" d="M9.84375 7.03125H20.1562L22.5 9.84375V20.1562L19.6875 22.9688H10.3125L7.5 20.1562V9.84375L9.84375 7.03125Z" fill="#9BCBB2" stroke-width="0.703125" stroke="white"/>
+<path id="Vector_3" d="M9.375 2.8125L9.84375 7.03125L7.5 9.84375L3.28125 8.90625M20.625 2.8125L20.1562 7.03125L22.5 9.84375L26.7188 8.90625M3.28125 21.0938L7.5 20.1562L10.3125 22.9688L9.375 27.1875M26.7188 21.0938L22.5 20.1562L19.6875 22.9688L20.625 27.1875" stroke-width="0.703125" stroke="white"/>
+<g id="Vector_4">
+<path d="M9.84375 7.03125L20.1562 22.9688ZM20.1562 7.03125L9.84375 22.9688Z" fill="black"/>
+<path d="M9.84375 7.03125L20.1562 22.9688M20.1562 7.03125L9.84375 22.9688" stroke-width="0.5625" stroke="white" stroke-opacity="0.65"/>
+</g>
+</g>
+</svg>
