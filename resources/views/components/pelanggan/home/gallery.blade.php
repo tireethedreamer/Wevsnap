@@ -1,18 +1,5 @@
 @php
-    // One canonical mapping for both viewports, using the complete Figma mobile gallery.
-    // Desktop Figma assigns some different photos; never swap a card's image at a breakpoint.
-    $works = [
-        ['Wedding Story', 'a79bc'],
-        ['Prewedding', '56fcc'],
-        ['Behind the Scenes', '275e0'],
-        ['Tim Dokumentasi', 'f6e51'],
-        ['On Location', '6e2f2'],
-        ['Wedding Highlights', '6de9a'],
-        ['Momen Pilihan', 'a79bc'],
-        ['Persiapan Acara', '275e0'],
-        ['Tim Kreatif', '6e2f2'],
-        ['Dokumentasi', '6de9a'],
-    ];
+    $works = require resource_path('data/gallery.php');
 @endphp
 <section class="home-gallery" aria-labelledby="judul-galeri">
     <h2 id="judul-galeri" class="home-section-heading">Hasil karya Wevsnap</h2>
