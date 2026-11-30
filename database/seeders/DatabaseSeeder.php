@@ -1,6 +1,15 @@
-public function run(): void
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
 {
-    $this->call([
-        PaketLayananSeeder::class,
-    ]);
+    public function run(): void
+    {
+        $this->call([
+            PaketLayananSeeder::class,
+        ]);
+    }
 }
