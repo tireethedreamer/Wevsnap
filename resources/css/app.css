@@ -4,6 +4,100 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-brand: #46080b;
+    --color-booking: #5e121b;
+    --color-cream: #f7ebe4;
+    --color-ink: #302323;
+    --color-muted: #786763;
+    --color-line: #e9ddd4;
+    --color-mobile-brand: #581521;
+    --color-menu-surface: #f7ece8;
+    --color-menu-line: #eadcd6;
+    --color-footer-link: #641b26;
+    --color-footer-line: #7a3842;
+    --color-on-brand: #f1e5e3;
+    --color-on-brand-muted: #ebd8d7;
+    --color-caption: #9b706b;
+    --color-mobile-muted: #857579;
+    --color-copyright: #d6bfc0;
+    --color-wordmark: #4a0b18;
+}
+
+@layer base {
+    [x-cloak] { display: none !important; }
+    body { @apply m-0 font-sans text-ink antialiased; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { @apply cursor-pointer; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+}
+
+@layer components {
+    .customer-header { @apply border-b border-menu-line bg-white; }
+    .header-inner { @apply mx-auto flex h-[69px] max-w-[1440px] items-center justify-between pl-[17px] pr-6; }
+    .wordmark { @apply block w-fit text-mobile-brand no-underline; }
+    .wordmark-name { @apply block text-2xl font-bold leading-8; }
+    .wordmark-caption { @apply block text-[8px] leading-4 font-normal text-mobile-muted; }
+    .menu-trigger { @apply flex h-[43px] w-12 items-center justify-center rounded-[10px] bg-menu-surface; }
+    .desktop-navigation { @apply hidden; }
+    .booking-button { @apply inline-flex min-h-11 items-center justify-center rounded-[11px] bg-booking px-5 text-[13px] font-semibold text-white no-underline hover:bg-brand; }
+    .navigation-link { @apply no-underline; }
+    .navigation-desktop { @apply flex items-center gap-4; }
+    .navigation-desktop .navigation-link { @apply flex min-h-[43px] items-center justify-center rounded-[11px] px-1.5 text-[13px] font-medium text-muted hover:bg-cream hover:text-brand; }
+    .navigation-desktop .navigation-link[aria-current='page'] { @apply bg-cream font-bold text-brand; }
+    .navigation-desktop .nav-beranda { @apply w-[95px]; }
+    .navigation-desktop .nav-portofolio { @apply w-[100px]; }
+    .navigation-desktop .nav-paket { @apply w-[65px]; }
+    .navigation-desktop .nav-progres { @apply w-[136px]; }
+    .customer-menu { @apply fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 text-mobile-brand; }
+    .customer-menu::backdrop { background: rgb(31 31 36 / 44%); }
+    .menu-panel { @apply ml-auto flex h-full w-[318px] max-w-[calc(100%_-_2rem)] flex-col overflow-y-auto bg-white px-[18px] pt-5 pb-6; }
+    .menu-heading { @apply flex items-start justify-between gap-2; }
+    .menu-close { @apply mt-1 flex h-[39px] w-[43px] shrink-0 items-center justify-center rounded-[9px] bg-menu-surface text-[27px] font-bold; }
+    .navigation-mobile { @apply mt-12 flex flex-col gap-3; }
+    .navigation-mobile .navigation-link, .menu-external { @apply flex min-h-[55px] items-center justify-between gap-3 rounded-[9px] border border-menu-line bg-white px-[13px] text-sm font-bold no-underline hover:bg-menu-surface; }
+    .navigation-mobile .navigation-link[aria-current='page'] { @apply bg-menu-surface; }
+    .menu-external { @apply mt-3; }
+    .customer-footer { @apply bg-brand px-5 pt-6 pb-8 text-white; }
+    .footer-grid { @apply mx-auto grid max-w-[1270px] gap-8; }
+    .footer-logo { @apply hidden; }
+    .footer-wordmark { @apply text-[28px] leading-[39px] font-bold; }
+    .footer-tagline { @apply mt-[5px] text-[11px] leading-6 font-bold text-on-brand-muted uppercase; }
+    .footer-description { @apply mt-[10px] text-[13px] leading-7; }
+    .footer-estd { @apply hidden; }
+    .footer-heading { @apply text-xs leading-[25px] font-bold; }
+    .footer-services { @apply mt-[13px] space-y-[7px] text-xs leading-[23px] text-on-brand; }
+    .navigation-footer { @apply mt-[14px] flex flex-col gap-[5px]; }
+    .navigation-footer .navigation-link { @apply flex min-h-[42px] items-center justify-between rounded-lg border border-footer-line bg-footer-link px-[13px] text-[13px] font-bold; }
+    .footer-social { @apply mt-8 block py-2 text-xs font-bold text-on-brand; }
+    .footer-team { @apply mt-1 block py-2 text-xs font-bold text-on-brand; }
+    .footer-contact { @apply mt-2 text-[13px] leading-[29px] font-bold; }
+    .footer-address { @apply mt-2 space-y-[2px] text-[11px] leading-[25px] text-on-brand-muted not-italic; }
+    .footer-bottom { @apply mx-auto mt-8 max-w-[1270px] text-[10px] text-copyright; }
+    .footer-desktop-signoff, .footer-desktop-team { @apply hidden; }
+}
+
+@media (min-width: 64rem) {
+    .customer-header { @apply border-line; }
+    .header-inner { @apply h-[83px] px-11; }
+    .wordmark { @apply text-wordmark; }
+    .wordmark-name { @apply text-[32px] leading-[42px]; }
+    .wordmark-caption { @apply text-[10px] leading-[13px] font-medium text-caption; }
+    .menu-trigger { @apply hidden; }
+    .desktop-navigation { @apply flex items-center; }
+    .desktop-booking { margin-left: clamp(24px, calc(31.25vw - 296px), 156px); width: 160px; }
+    .customer-footer { @apply mx-auto mb-16 w-[calc(100%-92px)] max-w-[1350px] rounded-[14px] bg-cream px-[39px] pt-[37px] pb-[22px] text-brand; }
+    .footer-grid { grid-template-columns: 1.1fr 1.05fr .8fr; gap: 40px; }
+    .footer-logo { @apply block h-[76.6355px] w-[100px]; }
+    .footer-wordmark, .footer-description, .footer-navigation { @apply hidden; }
+    .footer-tagline { @apply mt-[18px] text-[15px] leading-5 font-semibold text-brand normal-case; }
+    .footer-heading { @apply pt-2 text-[15px]; }
+    .footer-services { @apply mt-[13px] space-y-[5px] text-sm leading-[19px] text-ink; }
+    .footer-estd { @apply mt-[6px] block text-xs text-muted; }
+    .footer-contact { @apply mt-[14px] text-[15px] leading-5 font-semibold text-ink; }
+    .footer-address { @apply mt-[10px] space-y-1 text-[13px] leading-[19px] text-muted; }
+    .footer-bottom { @apply mt-[29px] flex min-h-[37px] items-center justify-between gap-4 border-t border-line pt-3 text-[13px] text-muted; }
+    .footer-copyright { @apply hidden; }
+    .footer-desktop-signoff { @apply block; }
+    .footer-desktop-team { @apply block rounded-lg bg-footer-link px-5 py-2 text-sm font-bold text-white; }
 }
