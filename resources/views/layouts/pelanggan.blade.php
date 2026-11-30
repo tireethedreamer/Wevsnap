@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Wevsnap — Dokumentasi momen berarti')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @fonts('dm-sans')
+    @fonts(['dm-sans', 'cormorant-garamond'])
 </head>
 <body class="flex min-h-dvh flex-col bg-white">
     <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-brand">

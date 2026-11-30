@@ -51,4 +51,25 @@ class CustomerLayoutTest extends TestCase
             $this->assertSame(route('paket.index'), $link->getAttribute('href'));
         }
     }
+
+    public function test_home_sections_render_ordered_booking_steps_and_existing_cta_routes(): void
+    {
+        $document = new \DOMDocument;
+        @$document->loadHTML($this->renderHomeForRoute('beranda'));
+        $xpath = new \DOMXPath($document);
+
+        $this->assertSame(1, $xpath->query('//h1')->length);
+        $heroLinks = $xpath->query('//section[@aria-labelledby="judul-beranda"]//a');
+        $this->assertSame(2, $heroLinks->length);
+        $this->assertSame(route('paket.index'), $heroLinks->item(0)->getAttribute('href'));
+        $this->assertSame(route('portofolio.index'), $heroLinks->item(1)->getAttribute('href'));
+
+        $steps = $xpath->query('//section[@aria-labelledby="judul-cara-booking"]/ol/li');
+        $this->assertSame(5, $steps->length);
+        foreach (['Pilih Paket', 'Isi Formulir', 'Konfirmasi', 'Pembayaran DP', 'Hari H'] as $index => $title) {
+            $this->assertStringContainsString($title, $steps->item($index)->textContent);
+        }
+
+        $this->assertSame(0, $xpath->query('//section[@aria-labelledby="judul-cara-booking"]//form')->length);
+    }
 }

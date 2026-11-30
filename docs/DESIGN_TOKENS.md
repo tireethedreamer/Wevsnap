@@ -52,7 +52,7 @@ Menu menggunakan dialog native dan Alpine.js: fokus terkurung saat modal terbuka
 - Nomor dan alamat di footer disalin dari Figma, bukan data pelanggan. Tautan WhatsApp belum diaktifkan karena nomor publikasinya belum dikonfirmasi dalam keputusan proyek. Tidak ada WhatsApp API.
 - Portal Tim tampil sebagai teks noninteraktif dengan `aria-disabled`, karena belum ada named route internal. Tidak dibuat URL backend atau tautan ke prototipe Figma.
 - Instagram memakai URL yang tercantum pada desain, membuka tab baru dengan `noopener noreferrer`.
-- Beranda hanya berisi judul minimal, bukan implementasi hero atau seluruh konten Figma. Data paket/testimoni tidak ditampilkan.
+- Beranda kini memuat Hero dan Cara Booking; section karya, paket, dan testimoni belum diimplementasikan. Data paket/testimoni tidak ditampilkan.
 - Named route tetap digunakan; halaman tujuan selain Beranda belum memiliki view. Beranda HTTP masih bergantung pada query paket di controller yang sudah ada; fondasi Blade dapat diperiksa secara terisolasi tanpa mengubah backend/DB.
 
 ## Verifikasi ulang
@@ -69,3 +69,30 @@ Hasil pemeriksaan 1 Desember 2026:
 - Route HTTP Beranda dan koneksi/tabel database belum diuji. Tidak dijalankan migration, seeder, atau seluruh suite yang mengandung tes database.
 
 Integrasi Alpine mengikuti [dokumentasi instalasi resmi](https://alpinejs.dev/essentials/installation), dan pipeline CSS mempertahankan [plugin Tailwind untuk Vite](https://tailwindcss.com/docs/installation/using-vite).
+
+## Tambahan Hero dan Cara Booking
+
+Sumber yang diperiksa: Hero desktop `712:3155`, Hero mobile `1397:12`, timeline desktop `746:108`, judul mobile `1578:341`/`1578:342`, dan kelima kartu mobile `1578:250`–`1578:274`.
+
+- DM Sans tetap digunakan untuk UI dan Hero mobile. Judul Hero desktop memakai `font-display`: **Cormorant Garamond 600**, sesuai frame yang diperiksa. Vite menyajikan font tersebut secara lokal; layout hanya ditambah alias font pada `@fonts`.
+- Hero mobile: radius 18 px, tinggi 300 px, margin horizontal 16 px, judul 24/31 px, CTA 164 × 44 px. Desktop: radius 22 px, tinggi minimum 585 px, dua kolom berbanding 830:520, judul maksimum 83 px, CTA 258 × 57 px dan 240 × 57 px. CTA dapat turun ke baris berikutnya pada desktop sempit.
+- Motif asli `public/images/wevsnap/hero-rosette.svg` berukuran 41.8 × 61.8 px, diulang dalam grid 77 × 76 px pada panel desktop. Ukuran intrinsiknya dipertahankan. Tidak digunakan sebagai logo atau foto pengganti.
+- Foto latar tampak pada screenshot Figma tetapi tidak disertakan dalam aset hasil `get_design_context`. Bidang `brand` dengan label **Placeholder foto — aset resmi belum tersedia** dipakai sampai foto resmi tersedia; hasil belum sama persis dengan desain.
+- Cara Booking mobile: lima kartu vertikal setinggi minimum 65 px, jarak 9 px, nomor 42 × 39 px, judul 14 px dan deskripsi 12 px. Desktop: lima kolom dengan nomor bulat 40 px, garis setinggi 7 px, judul section 30 px. Pergantian tampilan memakai breakpoint `lg` yang sudah ada.
+- Pada tahap ini Cara Booking ditempatkan setelah Hero. Bagian desktop lain yang berada di antara kedua section pada Figma belum dibuat. Catatan konfirmasi Admin dan DP manual ditambahkan untuk memperjelas alur; tidak ada formulir atau integrasi pembayaran.
+
+Token tambahan berada di `resources/css/app.css`:
+
+| Kelompok token | Nilai |
+|---|---|
+| `hero-pattern`, `hero-wordmark`, `hero-pattern-caption` | `#661D2B`, `#FFF8F3`, `#E8C9C2` |
+| `hero-eyebrow`, `hero-mobile-eyebrow` | `#E3B7AE`, `#F3D9D9` |
+| `hero-services`, `hero-mobile-services`, `hero-description` | `#F9E8DE`, `#F5DFE0`, `#E9C9C1` |
+| `hero-cta`, `hero-mobile-cta`, `hero-cta-ink` | `#F3E6DD`, `#F7EDE9`, `#4F1120` |
+| `hero-secondary`, `hero-secondary-line` | `#632030`, `#BA8581` |
+| `steps-surface`, `steps-heading`, `steps-intro` | `#F5EAE4`, `#4B1823`, `#755B5B` |
+| `steps-track`, `steps-number` | `#CEB1AD`, `#672339` |
+| `steps-title`, `steps-description` | `#50212B`, `#806D6B` |
+| `steps-mobile-title`, `steps-mobile-description` | `#33272A`, `#806F73` |
+
+Verifikasi tambahan: `npm run build` berhasil; `php artisan test --filter=CustomerLayoutTest` lulus 3 tes/29 assertion, termasuk urutan lima langkah dan CTA named route. Pemeriksaan Chrome headless pada 390/768/1024/1440 px lulus tanpa overflow, clipping CTA, atau error resource/JavaScript; font desktop dan geometri motif terverifikasi. Screenshot `home-sections-{390,768,1024,1440}.png` dan `home-sections-report.json` tersedia di `storage/framework/testing/ui-foundation/` yang diabaikan Git. Pemeriksaan menggunakan render Blade terisolasi tanpa query backend, migration, atau seeder.
