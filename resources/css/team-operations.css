@@ -1,0 +1,115 @@
+@layer components {
+    .ops-page { @apply min-w-0; overflow-wrap: anywhere; }
+    .ops-page .team-dashboard-intro { @apply mb-6; }
+    .ops-muted { @apply text-xs leading-5 text-muted; }
+    .ops-space { @apply my-5; }
+    .ops-empty { @apply rounded-xl border border-line bg-white p-5; }
+    .ops-status { @apply my-2 text-xs leading-5 font-semibold text-mobile-brand; }
+    .ops-booking-list { @apply grid gap-4; }
+    .ops-booking-card { @apply block min-w-0 rounded-xl border border-line bg-white p-4 text-ink no-underline; }
+    .ops-booking-card > p { @apply mt-2 text-xs leading-5; }
+    .ops-card-conflict { @apply border-red-300 bg-[#fff8f8]; }
+    .ops-card-heading { @apply flex items-start justify-between gap-4; }
+    .ops-card-heading h2 { @apply text-base leading-6 font-bold text-mobile-brand; }
+    .ops-item-arrow { @apply text-xl font-bold text-booking; }
+    .ops-conflict { @apply my-3 rounded-lg bg-[#fce7e8] px-3 py-2 text-xs leading-5 font-semibold text-[#b32940]; }
+    .ops-clear { @apply my-3 rounded-lg bg-[#e5f4ed] px-3 py-2 text-xs leading-5 text-[#24765a]; }
+    .ops-booking-detail-grid { @apply grid min-w-0 gap-5; }
+    .ops-facts { @apply my-5 grid gap-3; }
+    .ops-facts > div { @apply rounded-lg border border-line bg-white p-3; }
+    .ops-facts dt { @apply mb-2 text-xs leading-5 text-muted; }
+    .ops-facts dd { @apply whitespace-pre-line text-sm leading-6 font-semibold; }
+    .ops-decision { @apply min-w-0 rounded-xl border border-line bg-menu-surface p-5; }
+    .ops-decision h2 { @apply text-lg font-bold text-mobile-brand; }
+    .ops-decision > .ops-muted { @apply mt-3; }
+    .ops-decision ol { @apply my-6 list-inside list-decimal space-y-3 text-xs leading-5; }
+    .ops-decision li { @apply rounded-lg border border-line bg-white p-3; }
+    .ops-decision > button { @apply mt-3 w-full; }
+    .ops-reject { @apply border-red-200 text-[#a62f42]; }
+    .ops-dialog { @apply fixed m-auto max-h-[90dvh] w-[calc(100%-32px)] max-w-[600px] overflow-y-auto rounded-[17px] border border-line bg-white p-0; }
+    .ops-dialog::backdrop { background: rgba(20,20,26,.51); }
+    .ops-dialog-content { @apply px-[18px] py-7 text-center sm:px-10; }
+    .ops-dialog-icon { @apply mx-auto mb-7 flex size-[76px] items-center justify-center rounded-full bg-[#fde9ea]; }
+    .ops-dialog-icon.ops-dialog-success { @apply bg-[#e7f4eb]; }
+    .ops-dialog h2 { @apply text-2xl leading-8 font-bold text-ink; }
+    .ops-dialog p { @apply my-5 text-[13px] leading-6 text-muted; }
+    .ops-dialog .team-primary, .ops-dialog .team-secondary { @apply mt-3 w-full; }
+    .ops-dialog label { @apply mb-2 block text-left text-xs leading-5 font-semibold; }
+    .ops-dialog .ops-manual-check { @apply my-5 flex items-start gap-3 rounded-lg bg-menu-surface p-3 text-left; }
+    .ops-manual-check input { @apply mt-1 size-4 shrink-0 accent-booking; }
+    .ops-dialog textarea { @apply w-full rounded-lg border border-line p-3 text-left text-sm; }
+    .ops-dialog .team-field-error { @apply text-red-800; }
+    .ops-monitor-panel { @apply min-w-0; }
+    .ops-monitor-heading { @apply flex flex-col gap-4; }
+    .ops-monitor-heading h2 { @apply order-last text-base font-bold; }
+    .ops-filter { @apply relative min-w-0; }
+    .ops-filter select { @apply min-h-[46px] w-full appearance-none rounded-lg border border-menu-line bg-menu-surface py-3 pr-12 pl-3 text-xs font-bold text-mobile-brand; }
+    .ops-filter picture { @apply pointer-events-none absolute top-1/2 right-3 -translate-y-1/2; }
+    .ops-monitor-panel > .ops-muted { @apply mt-4 mb-5; }
+    .ops-project-cards { @apply grid gap-4; }
+    .ops-project-card { @apply relative grid min-w-0 gap-2 rounded-xl border border-line bg-white p-4 text-ink no-underline; }
+    .ops-project-card h3 { @apply pr-7 text-base leading-6 font-bold; }
+    .ops-project-card p { @apply text-xs leading-5 text-muted; }
+    .ops-project-card .ops-deadline-warning { @apply mt-3 font-semibold text-[#b32940]; }
+    .ops-project-arrow { @apply absolute top-4 right-4 flex size-[22px] items-center justify-center; }
+    .ops-project-state { @apply min-w-0; }
+    .ops-progress { @apply my-3 flex min-w-0 items-center gap-2 text-sm font-bold text-booking; }
+    .ops-progress progress { @apply h-2 min-w-0 flex-1 overflow-hidden rounded-full; accent-color: var(--color-booking); }
+    .ops-progress progress::-webkit-progress-bar { @apply rounded-full bg-[#e9dfdc]; }
+    .ops-progress progress::-webkit-progress-value { @apply rounded-full bg-booking; }
+    [data-stage='menunggu_dp'] .ops-progress progress::-webkit-progress-value { background: #bd8c6c; }
+    [data-stage='editing'] .ops-progress progress::-webkit-progress-value { background: #806080; }
+    [data-stage='selesai'] .ops-progress progress::-webkit-progress-value { background: #23845f; }
+    [data-stage='editing'] .ops-status { color: #755e81; }
+    [data-stage='menunggu_dp'] .ops-status { color: #a56b49; }
+    [data-stage='selesai'] .ops-status { color: #28785c; }
+    .ops-project-detail > h3 { @apply mt-7 text-base font-bold text-booking; }
+    .ops-project-detail .ops-progress { @apply mt-5; }
+    .ops-history { @apply mt-5; }
+    .ops-history article { @apply mt-4 rounded-lg border border-line bg-[#fcf9f5] p-4 text-sm leading-6; }
+    .ops-history h3 { @apply text-sm font-semibold; }
+    .ops-history .ops-muted { @apply mt-2; }
+    .ops-calendar-toolbar { @apply mb-4; }
+    .ops-calendar-layout { @apply grid min-w-0 gap-5; }
+    .ops-calendar-heading { @apply mb-5 flex items-center justify-between gap-2; }
+    .ops-calendar-heading button { @apply size-11 shrink-0 rounded-lg bg-menu-surface text-xl text-booking; }
+    .ops-calendar-heading h2 { @apply text-sm font-bold text-booking; }
+    .ops-calendar-days { @apply grid grid-cols-7 gap-1; }
+    .ops-week { @apply mb-2 text-center text-[10px] text-muted; }
+    .ops-calendar-cell { @apply min-w-0; }
+    .ops-calendar-cell button { @apply flex min-h-[44px] w-full min-w-0 flex-col items-center rounded-md border border-transparent bg-[#faf7f5] py-1 text-[11px] text-muted hover:border-booking; }
+    .ops-calendar-cell [aria-current='date'] { @apply border-booking; }
+    .ops-calendar-cell .ops-has-booking { @apply bg-menu-surface font-bold text-booking; }
+    .ops-calendar-cell .ops-day-conflict { @apply border-red-400 bg-red-100 text-red-800; }
+    .ops-calendar-cell .ops-day-selected { @apply border-booking ring-1 ring-booking; }
+    .ops-calendar-dot { @apply text-[11px] leading-4; }
+    .ops-calendar-label { @apply hidden; }
+    .ops-calendar-panel > .ops-muted { @apply mt-5; }
+    .ops-agenda article { @apply mt-4 rounded-lg border border-line bg-[#fcf9f5] p-3 text-xs leading-5; }
+    .ops-agenda h3 { @apply my-2 text-sm leading-5 font-bold; }
+    .ops-agenda li { @apply mt-3 border-t border-line pt-3; }
+    .ops-agenda li > .ops-muted { @apply block; }
+}
+@media (min-width: 64rem) {
+    .ops-booking-list { @apply grid-cols-2; }
+    .ops-booking-detail-grid { @apply grid-cols-[minmax(0,690fr)_minmax(0,400fr)]; }
+    .ops-decision { @apply self-start; }
+    .ops-facts { @apply gap-0; }
+    .ops-facts > div { @apply grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 rounded-none border-0 px-3 py-3 odd:bg-[#faf6f6]; }
+    .ops-facts dt { @apply mb-0; }
+    .ops-facts dd { @apply text-[13px] font-normal; }
+    .ops-monitor-panel { @apply rounded-[14px] border border-line bg-white p-5; }
+    .ops-monitor-heading { @apply flex-row items-center justify-between; }
+    .ops-monitor-heading h2 { @apply order-none text-[19px]; }
+    .ops-filter { @apply w-[220px]; }
+    .ops-project-card { @apply grid-cols-[minmax(0,1.3fr)_minmax(0,.8fr)_minmax(0,1fr)_minmax(0,1.2fr)] items-center gap-5 pr-10; }
+    .ops-project-card h3 { @apply pr-0 text-sm; }
+    .ops-project-arrow { @apply top-1/2 right-3 -translate-y-1/2; }
+    .ops-project-card .ops-deadline-warning { @apply text-[10px]; }
+    .ops-calendar-toolbar { @apply flex justify-end; }
+    .ops-calendar-layout { @apply grid-cols-[minmax(0,750fr)_minmax(0,340fr)]; }
+    .ops-calendar-cell button { @apply min-h-[74px] items-start px-2; }
+    .ops-calendar-heading h2 { @apply text-lg; }
+    .ops-calendar-dot { @apply hidden; }
+    .ops-calendar-label { @apply mt-1 line-clamp-2 block w-full break-words text-[10px] leading-4; }
+}

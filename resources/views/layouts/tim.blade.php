@@ -23,7 +23,7 @@
         <aside class="team-sidebar" aria-label="Sidebar Portal Tim">
             <div class="team-sidebar-brand"><div class="team-sidebar-logo"><img src="{{ asset('images/wevsnap/team/sidebar-logo.svg') }}" alt="Wevsnap"></div><div><strong>WEVSNAP</strong><span>STUDIO PANEL</span></div></div>
             <p class="team-sidebar-label">MENU {{ strtoupper($peran) }}</p>
-            <x-tim.navigation :peran="$peran" :routes="$teamRoutes ?? []" />
+            <x-tim.navigation :peran="$peran" :routes="$teamRoutes ?? []" :active="$teamActive ?? 'dashboard'" />
             <div class="team-sidebar-bottom"><x-tim.logout :route-name="$authContract['logout_route'] ?? null" /><div class="team-user-card"><span class="team-initials" aria-hidden="true">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span><div><strong>{{ $name }}</strong><span>Peran: {{ $ui['roles'][$actualRole] }}</span></div></div></div>
         </aside>
         <div class="team-main">
@@ -36,13 +36,13 @@
                 </details>
             </header>
             <main id="konten-tim" tabindex="-1" class="team-content">
-                <a href="{{ route('beranda') }}" class="team-back"><img src="{{ asset('images/wevsnap/team/back.svg') }}" alt="">Kembali</a>
+                <a href="{{ $teamBackUrl ?? route('beranda') }}" class="team-back"><img src="{{ asset('images/wevsnap/team/back.svg') }}" alt="">Kembali</a>
                 <p x-cloak x-show="notice" x-text="notice" class="team-notice" role="status"></p>
                 @yield('content')
             </main>
         </div>
         <dialog id="team-mobile-menu" class="team-mobile-menu" x-ref="menu" aria-labelledby="team-menu-title" @close="menuClosed()" @cancel="menuClosed()" @click="if ($event.target === $el) closeMenu()">
-            <div class="team-mobile-menu-panel"><div class="team-menu-heading"><h2 id="team-menu-title">Menu {{ $ui['roles'][$peran] }}</h2><button type="button" @click="closeMenu()" aria-label="Tutup menu tim">×</button></div><p>Peran: {{ $ui['roles'][$actualRole] }}</p><x-tim.navigation :peran="$peran" :routes="$teamRoutes ?? []" /><x-tim.logout :route-name="$authContract['logout_route'] ?? null" /><p class="team-menu-notice" role="status" x-text="notice"></p></div>
+            <div class="team-mobile-menu-panel"><div class="team-menu-heading"><h2 id="team-menu-title">Menu {{ $ui['roles'][$peran] }}</h2><button type="button" @click="closeMenu()" aria-label="Tutup menu tim">×</button></div><p>Peran: {{ $ui['roles'][$actualRole] }}</p><x-tim.navigation :peran="$peran" :routes="$teamRoutes ?? []" :active="$teamActive ?? 'dashboard'" /><x-tim.logout :route-name="$authContract['logout_route'] ?? null" /><p class="team-menu-notice" role="status" x-text="notice"></p></div>
         </dialog>
     @endif
 </body>

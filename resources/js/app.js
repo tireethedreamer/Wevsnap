@@ -2,12 +2,16 @@ import Alpine from 'alpinejs';
 import { bookingForm } from './booking';
 import { customerProgress } from './customer-progress';
 import { teamLogin, teamPortal, teamCalendar } from './team';
+import { opsProjects, opsCalendar, opsDecision } from './team-operations';
 
 Alpine.data('bookingForm', bookingForm);
 Alpine.data('customerProgress', customerProgress);
 Alpine.data('teamLogin', teamLogin);
 Alpine.data('teamPortal', teamPortal);
 Alpine.data('teamCalendar', teamCalendar);
+Alpine.data('opsProjects', opsProjects);
+Alpine.data('opsCalendar', opsCalendar);
+Alpine.data('opsDecision', opsDecision);
 
 Alpine.data('customerNavigation', () => ({
     isOpen: false,
