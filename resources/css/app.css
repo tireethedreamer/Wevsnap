@@ -2,6 +2,7 @@
 @import './home.css';
 @import './customer-pages.css';
 @import './booking.css';
+@import './customer-progress.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

@@ -1,7 +1,9 @@
 import Alpine from 'alpinejs';
 import { bookingForm } from './booking';
+import { customerProgress } from './customer-progress';
 
 Alpine.data('bookingForm', bookingForm);
+Alpine.data('customerProgress', customerProgress);
 
 Alpine.data('customerNavigation', () => ({
     isOpen: false,
