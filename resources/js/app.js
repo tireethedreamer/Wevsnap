@@ -1,4 +1,7 @@
 import Alpine from 'alpinejs';
+import { bookingForm } from './booking';
+
+Alpine.data('bookingForm', bookingForm);
 
 Alpine.data('customerNavigation', () => ({
     isOpen: false,
