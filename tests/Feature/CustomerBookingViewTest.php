@@ -58,8 +58,8 @@ class CustomerBookingViewTest extends TestCase
         $this->assertStringContainsString('Menunggu Konfirmasi', $html);
     }
 
-    public function test_post_currently_fails_honestly_without_writing_to_database(): void
+       public function test_post_kosong_ditolak_validasi_dan_tidak_menulis_ke_database(): void
     {
-        $this->post(route('booking.store'))->assertStatus(501);
+        $this->post(route('booking.store'))->assertSessionHasErrors('nama');
     }
 }
