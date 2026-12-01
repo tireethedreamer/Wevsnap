@@ -8,6 +8,8 @@
             [$label, $icon] = $ui['navigation'][$key];
             $activeIcon = ['inbox' => 'nav-booking-active', 'monitoring' => 'nav-monitoring-active', 'calendar' => 'nav-calendar-active'][$key] ?? null;
             $iconPath = $key === $active && $activeIcon ? 'operations/'.$activeIcon : $icon;
+            $workIcons = ['crew' => 'crew-active', 'assignments' => 'crew-active', 'tasks' => 'tasks-active', 'brief' => 'brief-active', 'editing' => 'editing-active', 'upload' => 'upload-active'];
+            if ($key === $active && isset($workIcons[$key])) $iconPath = 'work/'.$workIcons[$key];
             $target = app('router')->getRoutes()->getByName($routes[$key] ?? '');
             $ready = $target && in_array('GET', $target->methods(), true) && count($target->parameterNames()) === 0;
         @endphp

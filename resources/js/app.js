@@ -3,6 +3,7 @@ import { bookingForm } from './booking';
 import { customerProgress } from './customer-progress';
 import { teamLogin, teamPortal, teamCalendar } from './team';
 import { opsProjects, opsCalendar, opsDecision } from './team-operations';
+import { workDirectory, workUpdate } from './team-work';
 
 Alpine.data('bookingForm', bookingForm);
 Alpine.data('customerProgress', customerProgress);
@@ -12,6 +13,8 @@ Alpine.data('teamCalendar', teamCalendar);
 Alpine.data('opsProjects', opsProjects);
 Alpine.data('opsCalendar', opsCalendar);
 Alpine.data('opsDecision', opsDecision);
+Alpine.data('workDirectory', workDirectory);
+Alpine.data('workUpdate', workUpdate);
 
 Alpine.data('customerNavigation', () => ({
     isOpen: false,

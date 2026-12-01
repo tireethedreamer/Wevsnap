@@ -1,0 +1,75 @@
+@layer components {
+    .work-page { @apply min-w-0; overflow-wrap: anywhere; }
+    .work-page > .team-dashboard-intro { @apply mb-6; }
+    .work-section-title { @apply my-4 text-base leading-6 font-bold; }
+    .work-toolbar { @apply my-5 grid min-w-0 gap-3 sm:grid-cols-2; }
+    .work-toolbar input, .work-toolbar select { @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-menu-surface px-3 py-3 text-xs font-semibold text-booking; }
+    .work-crew-grid { @apply grid min-w-0 gap-4; }
+    .work-crew-card { @apply flex min-w-0 items-center gap-4 rounded-[14px] border border-line bg-white p-4 text-ink no-underline; }
+    .work-avatar { @apply flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-menu-surface; }
+    .work-avatar img { @apply h-full w-full object-cover; }
+    .work-avatar > span { @apply px-2 text-center text-[10px] leading-4 text-muted; }
+    .work-crew-copy { @apply min-w-0; }
+    .work-crew-card h3 { @apply text-base font-bold text-mobile-brand; }
+    .work-crew-card p { @apply mt-2 text-xs leading-5; }
+    .work-member-status { @apply font-semibold text-booking; }
+    .work-activity { @apply mt-6; }
+    .work-activity article { @apply mt-4 rounded-lg border border-line bg-[#fcf9f5] p-4 text-xs leading-5; }
+    .work-activity h3 { @apply font-semibold; }
+    .work-two-columns { @apply grid min-w-0 gap-5; }
+    .work-member-detail > .work-avatar { @apply mb-5; }
+    .work-member-detail > h3 { @apply mt-6 text-sm font-bold; }
+    .work-entry { @apply mt-3 rounded-lg border border-line p-3 text-xs leading-5; }
+    .work-entry h4 { @apply font-semibold; }
+    .work-task-card { @apply relative mt-4 flex min-w-0 items-start justify-between gap-3 rounded-xl border border-line bg-white p-4 text-ink no-underline; }
+    .work-task-card > div { @apply min-w-0 flex-1; }
+    .work-task-card h3 { @apply text-sm leading-6 font-bold; }
+    .work-task-card p { @apply mt-1 text-xs leading-5; }
+    .work-task-arrow { @apply flex size-[22px] shrink-0 items-center justify-center; }
+    .work-task-status { @apply mt-3 inline-flex rounded-full bg-menu-surface px-3 py-1 text-xs leading-5 font-semibold text-booking; }
+    .work-guidance > p { @apply mt-4 text-xs leading-6 text-muted; }
+    .work-guidance > a { @apply mt-5; }
+    .work-task-detail .ops-progress, .work-editing-summary .ops-progress { @apply my-5; }
+    .work-editing-summary > h3 { @apply mt-6 mb-3 text-sm font-bold; }
+    .work-checklist { @apply mt-3 flex items-start gap-3 rounded-lg border border-line bg-[#fcf9f5] p-3; }
+    .work-checklist > span { @apply text-lg text-booking; }
+    .work-checklist h4 { @apply text-xs font-semibold; }
+    .work-checklist p { @apply mt-1 text-xs leading-5 text-muted; }
+    .work-form { @apply self-start; }
+    .work-form > h2 { @apply mb-5; }
+    .work-field { @apply mt-4 min-w-0; }
+    .work-field label { @apply mb-2 block text-xs leading-5 font-semibold; }
+    .work-field input, .work-field select, .work-field textarea { @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-[#fcf9f5] px-3 py-3 text-[13px]; }
+    .work-field textarea { @apply resize-y; }
+    .work-field [aria-invalid='true'] { @apply border-red-700; }
+    .work-field-error { @apply mt-1 min-h-4 text-xs leading-5 text-red-800; }
+    .work-submit { @apply mt-5 w-full; }
+    .work-form fieldset:disabled { @apply opacity-70; }
+    .work-unavailable { @apply mb-5 rounded-lg border border-line bg-menu-surface p-3 text-xs leading-5 text-muted; }
+    .work-message { @apply my-4 text-xs leading-6 text-booking; }
+    .work-link-check { @apply mt-5 flex items-start gap-3 text-xs leading-5; }
+    .work-link-check input { @apply mt-1 size-4 shrink-0 accent-booking; }
+    .work-result-card { @apply mt-4 rounded-xl border border-line p-4; }
+    .work-result-card h3 { @apply text-sm font-bold; }
+    .work-result-card > p { @apply mt-2; }
+    .work-result-card > a { @apply mt-4; }
+    .work-preview { @apply mt-4 overflow-hidden rounded-lg border border-line bg-[#fcf9f5]; }
+    .work-preview img { @apply block max-h-[280px] w-full object-contain; }
+    .work-preview p { @apply p-4 text-xs text-muted; }
+    .work-preview-video { @apply mt-4 block max-h-[320px] w-full rounded-lg bg-black; }
+}
+@media (min-width: 48rem) {
+    .work-crew-grid { @apply grid-cols-2; }
+}
+@media (min-width: 64rem) {
+    .work-crew-grid { @apply grid-cols-3 gap-5; }
+    .work-crew-card { @apply min-h-[350px] flex-col items-start px-5 pt-7 pb-5; }
+    .work-crew-card > .work-avatar { @apply mx-auto mb-6 size-[106px]; }
+    .work-crew-card h3 { @apply text-[19px]; }
+    .work-crew-card .ops-muted { @apply mt-6 border-t border-line pt-5; }
+    .work-crew-card .work-member-status { @apply mt-6 rounded-full bg-menu-surface px-4 py-1 text-[11px]; }
+    .work-two-columns { @apply grid-cols-[minmax(0,690fr)_minmax(0,424fr)]; }
+    .work-task-list, .work-task-detail, .work-editing-summary { @apply min-h-[500px]; }
+    .work-guidance { @apply min-h-[360px]; }
+    .work-member-detail > .work-avatar { @apply size-[106px]; }
+}
