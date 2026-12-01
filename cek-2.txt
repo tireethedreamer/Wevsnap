@@ -1,0 +1,544 @@
+=== A. ISI FILE BERMASALAH === 
+--- .gitignore diff --- 
+diff --git a/.gitignore b/.gitignore
+index 7be55e2..1839ee4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -14,6 +14,7 @@
+ /.zed
+ /auth.json
+ /node_modules
++node_modules
+ /public/build
+ /public/fonts-manifest.dev.json
+ /public/hot
+--- app/config/wevsnap.php --- 
+<?php
+
+return [
+    // Nomor WA mitra. Isi di .env setelah disetujui mitra, jangan hardcode di view.
+    'whatsapp' => env('WEVSNAP_WHATSAPP', ''),
+
+    'kode_booking_panjang' => 8,
+
+    // Batas percobaan cek progres per menit (dipakai di batch 2)
+    'cek_progres_max_percobaan' => 5,
+];--- migration 232300 --- 
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('paket_layanan', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_paket')->unique();
+            $table->text('deskripsi')->nullable();
+            $table->decimal('harga', 12, 2)->default(0);
+            $table->unsignedInteger('durasi_jam')->default(0);
+            $table->boolean('aktif')->default(true);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('paket_layanan');
+    }
+};
+--- PaketLayananSeeder --- 
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PaketLayanan;
+use Illuminate\Database\Seeder;
+
+class PaketLayananSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // DATA DEMO (nonproduksi): harga/durasi/isi paket BELUM dari mitra.
+        foreach (['Emerald Moment', 'Sapphire Moment', 'Diamond Moment'] as $nama) {
+            PaketLayanan::updateOrCreate(
+                ['nama_paket' => $nama],
+                [
+                    'deskripsi' => '[DEMO] Isi paket belum dikonfirmasi mitra.',
+                    'harga' => 0,
+                    'durasi_jam' => 0,
+                    'aktif' => true,
+                ]
+            );
+        }
+    }
+}=== B. BRANCH UI: COMMIT BELUM DI MAIN === 
+445c8d5 test(ui): audit frontend integration readiness
+bf00d88 feat(ui): add crew and editor work frontend
+ce340ea feat(ui): add team booking calendar and monitoring
+ad4bd45 feat(ui): add team login and dashboard frontend
+bb2bf67 feat(ui): add customer progress frontend
+f56b6dc feat(ui): add customer booking form and calendar
+b15e8c8 fix(ui): include shared gallery data
+8bd82a3 feat(ui): add customer package and portfolio pages
+bc874c5 feat(ui): complete customer homepage sections
+de07314 feat(ui): add homepage hero and booking steps
+d7e7a22 feat(ui): add customer layout and responsive navigation
+=== C. BRANCH UI: FILE YANG BERUBAH === 
+ docs/DESIGN_TOKENS.md                                                | 144 +++++++++++++++++++++++++++++++
+ docs/FRONTEND_TEAM_WORK.md                                           |  32 +++++++
+ docs/INTEGRATION_READINESS.md                                        | 114 ++++++++++++++++++++++++
+ package-lock.json                                                    |  27 ++++++
+ package.json                                                         |   3 +
+ public/images/wevsnap/booking-calendar.svg                           |   7 ++
+ public/images/wevsnap/booking-diamond.svg                            |  11 +++
+ public/images/wevsnap/booking-emerald.svg                            |  11 +++
+ public/images/wevsnap/booking-sapphire.svg                           |  11 +++
+ public/images/wevsnap/catalog-circle-small.svg                       |   3 +
+ public/images/wevsnap/catalog-circle.svg                             |   3 +
+ public/images/wevsnap/detail-rosette.svg                             |   9 ++
+ public/images/wevsnap/diamond.svg                                    |  11 +++
+ public/images/wevsnap/emerald.svg                                    |  11 +++
+ public/images/wevsnap/gallery/275e0.png                              | Bin 0 -> 99751 bytes
+ public/images/wevsnap/gallery/56fcc.png                              | Bin 0 -> 161685 bytes
+ public/images/wevsnap/gallery/6de9a.png                              | Bin 0 -> 109750 bytes
+ public/images/wevsnap/gallery/6e2f2.png                              | Bin 0 -> 201246 bytes
+ public/images/wevsnap/gallery/7f642.png                              | Bin 0 -> 98929 bytes
+ public/images/wevsnap/gallery/a79bc.png                              | Bin 0 -> 150924 bytes
+ public/images/wevsnap/gallery/f6e51.png                              | Bin 0 -> 67924 bytes
+ public/images/wevsnap/hero-rosette.svg                               |   9 ++
+ public/images/wevsnap/logo-footer.svg                                |   5 ++
+ public/images/wevsnap/menu.svg                                       |   5 ++
+ public/images/wevsnap/sapphire.svg                                   |  11 +++
+ public/images/wevsnap/team/archive.svg                               |   6 ++
+ public/images/wevsnap/team/back.svg                                  |   5 ++
+ public/images/wevsnap/team/booking-list.svg                          |   6 ++
+ public/images/wevsnap/team/booking.svg                               |   6 ++
+ public/images/wevsnap/team/brief.svg                                 |   6 ++
+ public/images/wevsnap/team/calendar.svg                              |   7 ++
+ public/images/wevsnap/team/checklist.svg                             |   6 ++
+ public/images/wevsnap/team/coordination.svg                          |   7 ++
+ public/images/wevsnap/team/crew.svg                                  |   6 ++
+ public/images/wevsnap/team/dashboard.svg                             |   5 ++
+ public/images/wevsnap/team/down-mobile.svg                           |   5 ++
+ public/images/wevsnap/team/down.svg                                  |   5 ++
+ public/images/wevsnap/team/editing.svg                               |   6 ++
+ public/images/wevsnap/team/login-logo.svg                            |   5 ++
+ public/images/wevsnap/team/menu.svg                                  |   5 ++
+ public/images/wevsnap/team/monitoring.svg                            |   6 ++
+ public/images/wevsnap/team/new-booking-mobile.svg                    |   3 +
+ public/images/wevsnap/team/new-booking.svg                           |   3 +
+ public/images/wevsnap/team/operations/confirmed.svg                  |   6 ++
+ public/images/wevsnap/team/operations/conflict.svg                   |   6 ++
+ public/images/wevsnap/team/operations/filter-desktop.svg             |   5 ++
+ public/images/wevsnap/team/operations/filter-mobile.svg              |   5 ++
+ public/images/wevsnap/team/operations/nav-booking-active.svg         |   6 ++
+ public/images/wevsnap/team/operations/nav-calendar-active.svg        |   7 ++
+ public/images/wevsnap/team/operations/nav-monitoring-active.svg      |   6 ++
+ public/images/wevsnap/team/operations/project-arrow.svg              |   5 ++
+ public/images/wevsnap/team/reminder.svg                              |   6 ++
+ public/images/wevsnap/team/report.svg                                |   6 ++
+ public/images/wevsnap/team/sidebar-logo.svg                          |   5 ++
+ public/images/wevsnap/team/tasks.svg                                 |   6 ++
+ public/images/wevsnap/team/upload.svg                                |   5 ++
+ public/images/wevsnap/team/work/brief-active.svg                     |   6 ++
+ public/images/wevsnap/team/work/crew-active.svg                      |   6 ++
+ public/images/wevsnap/team/work/editing-active.svg                   |   6 ++
+ public/images/wevsnap/team/work/tasks-active.svg                     |   6 ++
+ public/images/wevsnap/team/work/upload-active.svg                    |   5 ++
+ resources/css/app.css                                                | 181 +++++++++++++++++++++++++++++++++++++-
+ resources/css/booking.css                                            |  86 +++++++++++++++++++
+ resources/css/customer-pages.css                                     | 142 ++++++++++++++++++++++++++++++
+ resources/css/customer-progress.css                                  |  88 +++++++++++++++++++
+ resources/css/home.css                                               | 124 +++++++++++++++++++++++++++
+ resources/css/team-operations.css                                    | 115 +++++++++++++++++++++++++
+ resources/css/team-work.css                                          |  75 ++++++++++++++++
+ resources/css/team.css                                               | 186 ++++++++++++++++++++++++++++++++++++++++
+ resources/data/gallery.php                                           |  15 ++++
+ resources/data/team-operations.php                                   |  20 +++++
+ resources/data/team-work.php                                         |  19 ++++
+ resources/data/team.php                                              |  36 ++++++++
+ resources/js/app.js                                                  |  54 +++++++++++-
+ resources/js/booking.js                                              | 143 ++++++++++++++++++++++++++++++
+ resources/js/customer-progress.js                                    |  69 +++++++++++++++
+ resources/js/team-operations.js                                      | 136 +++++++++++++++++++++++++++++
+ resources/js/team-work.js                                            |  79 +++++++++++++++++
+ resources/js/team.js                                                 | 105 +++++++++++++++++++++++
+ resources/views/components/pelanggan/booking/calendar.blade.php      |  40 +++++++++
+ resources/views/components/pelanggan/booking/dialog.blade.php        |  11 +++
+ resources/views/components/pelanggan/booking/field.blade.php         |  12 +++
+ resources/views/components/pelanggan/footer.blade.php                |  39 +++++++++
+ resources/views/components/pelanggan/header.blade.php                |  22 +++++
+ resources/views/components/pelanggan/home/booking-cta.blade.php      |  10 +++
+ resources/views/components/pelanggan/home/booking-steps.blade.php    |  25 ++++++
+ resources/views/components/pelanggan/home/gallery.blade.php          |  20 +++++
+ resources/views/components/pelanggan/home/hero.blade.php             |  24 ++++++
+ resources/views/components/pelanggan/home/packages.blade.php         |   6 ++
+ resources/views/components/pelanggan/home/testimonials.blade.php     |  32 +++++++
+ resources/views/components/pelanggan/horizontal-scroll.blade.php     |   5 ++
+ resources/views/components/pelanggan/mobile-menu.blade.php           |  19 ++++
+ resources/views/components/pelanggan/navigation.blade.php            |  29 +++++++
+ resources/views/components/pelanggan/package-card.blade.php          |  35 ++++++++
+ resources/views/components/pelanggan/package-grid.blade.php          |  14 +++
+ resources/views/components/pelanggan/package-price.blade.php         |  10 +++
+ resources/views/components/pelanggan/progress/result.blade.php       |  24 ++++++
+ resources/views/components/pelanggan/progress/timeline.blade.php     |  24 ++++++
+ resources/views/components/tim/calendar.blade.php                    |  14 +++
+ resources/views/components/tim/dashboard.blade.php                   |  16 ++++
+ resources/views/components/tim/focus.blade.php                       |   6 ++
+ resources/views/components/tim/logout.blade.php                      |  13 +++
+ resources/views/components/tim/navigation.blade.php                  |  24 ++++++
+ resources/views/components/tim/operations/conflict.blade.php         |   8 ++
+ resources/views/components/tim/operations/decision-receipt.blade.php |   5 ++
+ resources/views/components/tim/operations/decision.blade.php         |  34 ++++++++
+ resources/views/components/tim/operations/facts.blade.php            |   2 +
+ resources/views/components/tim/operations/filter.blade.php           |   6 ++
+ resources/views/components/tim/operations/progress.blade.php         |   6 ++
+ resources/views/components/tim/projects.blade.php                    |  34 ++++++++
+ resources/views/components/tim/stats.blade.php                       |  21 +++++
+ resources/views/components/tim/work/avatar.blade.php                 |   9 ++
+ resources/views/components/tim/work/form.blade.php                   |  45 ++++++++++
+ resources/views/components/tim/work/history.blade.php                |   9 ++
+ resources/views/components/tim/work/receipt.blade.php                |   5 ++
+ resources/views/components/tim/work/results.blade.php                |  19 ++++
+ resources/views/layouts/pelanggan.blade.php                          |  20 +++++
+ resources/views/layouts/tim-auth.blade.php                           |  14 +++
+ resources/views/layouts/tim.blade.php                                |  49 +++++++++++
+ resources/views/pelanggan/beranda.blade.php                          |  14 +++
+ resources/views/pelanggan/booking/create.blade.php                   |  66 ++++++++++++++
+ resources/views/pelanggan/booking/terkirim.blade.php                 |  19 ++++
+ resources/views/pelanggan/cek-progres/form.blade.php                 |  47 ++++++++++
+ resources/views/pelanggan/paket/index.blade.php                      |  21 +++++
+ resources/views/pelanggan/paket/show.blade.php                       |  63 ++++++++++++++
+ resources/views/pelanggan/portofolio.blade.php                       |  31 +++++++
+ resources/views/tim/bookings/index.blade.php                         |  28 ++++++
+ resources/views/tim/bookings/show.blade.php                          |  19 ++++
+ resources/views/tim/calendar/index.blade.php                         |  23 +++++
+ resources/views/tim/crew/index.blade.php                             |  26 ++++++
+ resources/views/tim/crew/show.blade.php                              |  17 ++++
+ resources/views/tim/dashboard/admin.blade.php                        |   6 ++
+ resources/views/tim/dashboard/editor.blade.php                       |   6 ++
+ resources/views/tim/dashboard/owner.blade.php                        |   6 ++
+ resources/views/tim/login.blade.php                                  |  60 +++++++++++++
+ resources/views/tim/projects/index.blade.php                         |  31 +++++++
+ resources/views/tim/projects/show.blade.php                          |  19 ++++
+ resources/views/tim/tasks/index.blade.php                            |  25 ++++++
+ resources/views/tim/tasks/progress.blade.php                         |  18 ++++
+ resources/views/tim/tasks/results.blade.php                          |  14 +++
+ resources/views/tim/tasks/show.blade.php                             |  24 ++++++
+ tests/Feature/CustomerBookingViewTest.php                            |  65 ++++++++++++++
+ tests/Feature/CustomerLayoutTest.php                                 | 149 ++++++++++++++++++++++++++++++++
+ tests/Feature/CustomerPagesTest.php                                  | 129 ++++++++++++++++++++++++++++
+ tests/Feature/CustomerProgressViewTest.php                           |  86 +++++++++++++++++++
+ tests/Feature/IntegrationReadinessTest.php                           |  45 ++++++++++
+ tests/Feature/TeamOperationsViewTest.php                             |  95 ++++++++++++++++++++
+ tests/Feature/TeamPortalViewTest.php                                 | 105 +++++++++++++++++++++++
+ tests/Feature/TeamWorkViewTest.php                                   | 120 ++++++++++++++++++++++++++
+ tests/Fixtures/probe-integration.php                                 |  21 +++++
+ tests/Fixtures/render-booking.php                                    |  28 ++++++
+ tests/Fixtures/render-customer-pages.php                             |  19 ++++
+ tests/Fixtures/render-operations.php                                 |  63 ++++++++++++++
+ tests/Fixtures/render-progress.php                                   |  34 ++++++++
+ tests/Fixtures/render-team.php                                       |  53 ++++++++++++
+ tests/Fixtures/render-work.php                                       |  49 +++++++++++
+ tests/Frontend/booking.browser.mjs                                   | 143 ++++++++++++++++++++++++++++++
+ tests/Frontend/booking.test.mjs                                      |  66 ++++++++++++++
+ tests/Frontend/browser-harness.mjs                                   |  55 ++++++++++++
+ tests/Frontend/customer-pages.browser.mjs                            |  54 ++++++++++++
+ tests/Frontend/customer-progress.browser.mjs                         | 102 ++++++++++++++++++++++
+ tests/Frontend/customer-progress.test.mjs                            |  47 ++++++++++
+ tests/Frontend/team-operations.browser.mjs                           | 143 ++++++++++++++++++++++++++++++
+ tests/Frontend/team-operations.test.mjs                              |  57 ++++++++++++
+ tests/Frontend/team-work.browser.mjs                                 | 107 +++++++++++++++++++++++
+ tests/Frontend/team-work.test.mjs                                    |  43 ++++++++++
+ tests/Frontend/team.browser.mjs                                      | 131 ++++++++++++++++++++++++++++
+ tests/Frontend/team.test.mjs                                         |  50 +++++++++++
+ vite.config.js                                                       |   9 +-
+ 169 files changed, 5707 insertions(+), 5 deletions(-)
+=== D. BRANCH UI: PERUBAHAN DI BACKEND === 
+=== E. BRANCH UI: DAFTAR FILE === 
+public/.htaccess
+public/favicon.ico
+public/images/wevsnap/booking-calendar.svg
+public/images/wevsnap/booking-diamond.svg
+public/images/wevsnap/booking-emerald.svg
+public/images/wevsnap/booking-sapphire.svg
+public/images/wevsnap/catalog-circle-small.svg
+public/images/wevsnap/catalog-circle.svg
+public/images/wevsnap/detail-rosette.svg
+public/images/wevsnap/diamond.svg
+public/images/wevsnap/emerald.svg
+public/images/wevsnap/gallery/275e0.png
+public/images/wevsnap/gallery/56fcc.png
+public/images/wevsnap/gallery/6de9a.png
+public/images/wevsnap/gallery/6e2f2.png
+public/images/wevsnap/gallery/7f642.png
+public/images/wevsnap/gallery/a79bc.png
+public/images/wevsnap/gallery/f6e51.png
+public/images/wevsnap/hero-rosette.svg
+public/images/wevsnap/logo-footer.svg
+public/images/wevsnap/menu.svg
+public/images/wevsnap/sapphire.svg
+public/images/wevsnap/team/archive.svg
+public/images/wevsnap/team/back.svg
+public/images/wevsnap/team/booking-list.svg
+public/images/wevsnap/team/booking.svg
+public/images/wevsnap/team/brief.svg
+public/images/wevsnap/team/calendar.svg
+public/images/wevsnap/team/checklist.svg
+public/images/wevsnap/team/coordination.svg
+public/images/wevsnap/team/crew.svg
+public/images/wevsnap/team/dashboard.svg
+public/images/wevsnap/team/down-mobile.svg
+public/images/wevsnap/team/down.svg
+public/images/wevsnap/team/editing.svg
+public/images/wevsnap/team/login-logo.svg
+public/images/wevsnap/team/menu.svg
+public/images/wevsnap/team/monitoring.svg
+public/images/wevsnap/team/new-booking-mobile.svg
+public/images/wevsnap/team/new-booking.svg
+public/images/wevsnap/team/operations/confirmed.svg
+public/images/wevsnap/team/operations/conflict.svg
+public/images/wevsnap/team/operations/filter-desktop.svg
+public/images/wevsnap/team/operations/filter-mobile.svg
+public/images/wevsnap/team/operations/nav-booking-active.svg
+public/images/wevsnap/team/operations/nav-calendar-active.svg
+public/images/wevsnap/team/operations/nav-monitoring-active.svg
+public/images/wevsnap/team/operations/project-arrow.svg
+public/images/wevsnap/team/reminder.svg
+public/images/wevsnap/team/report.svg
+public/images/wevsnap/team/sidebar-logo.svg
+public/images/wevsnap/team/tasks.svg
+public/images/wevsnap/team/upload.svg
+public/images/wevsnap/team/work/brief-active.svg
+public/images/wevsnap/team/work/crew-active.svg
+public/images/wevsnap/team/work/editing-active.svg
+public/images/wevsnap/team/work/tasks-active.svg
+public/images/wevsnap/team/work/upload-active.svg
+public/index.php
+public/robots.txt
+resources/css/app.css
+resources/css/booking.css
+resources/css/customer-pages.css
+resources/css/customer-progress.css
+resources/css/home.css
+resources/css/team-operations.css
+resources/css/team-work.css
+resources/css/team.css
+resources/data/gallery.php
+resources/data/team-operations.php
+resources/data/team-work.php
+resources/data/team.php
+resources/js/app.js
+resources/js/booking.js
+resources/js/customer-progress.js
+resources/js/team-operations.js
+resources/js/team-work.js
+resources/js/team.js
+resources/views/components/pelanggan/booking/calendar.blade.php
+resources/views/components/pelanggan/booking/dialog.blade.php
+resources/views/components/pelanggan/booking/field.blade.php
+resources/views/components/pelanggan/footer.blade.php
+resources/views/components/pelanggan/header.blade.php
+resources/views/components/pelanggan/home/booking-cta.blade.php
+resources/views/components/pelanggan/home/booking-steps.blade.php
+resources/views/components/pelanggan/home/gallery.blade.php
+resources/views/components/pelanggan/home/hero.blade.php
+resources/views/components/pelanggan/home/packages.blade.php
+resources/views/components/pelanggan/home/testimonials.blade.php
+resources/views/components/pelanggan/horizontal-scroll.blade.php
+resources/views/components/pelanggan/mobile-menu.blade.php
+resources/views/components/pelanggan/navigation.blade.php
+resources/views/components/pelanggan/package-card.blade.php
+resources/views/components/pelanggan/package-grid.blade.php
+resources/views/components/pelanggan/package-price.blade.php
+resources/views/components/pelanggan/progress/result.blade.php
+resources/views/components/pelanggan/progress/timeline.blade.php
+resources/views/components/tim/calendar.blade.php
+resources/views/components/tim/dashboard.blade.php
+resources/views/components/tim/focus.blade.php
+resources/views/components/tim/logout.blade.php
+resources/views/components/tim/navigation.blade.php
+resources/views/components/tim/operations/conflict.blade.php
+resources/views/components/tim/operations/decision-receipt.blade.php
+resources/views/components/tim/operations/decision.blade.php
+resources/views/components/tim/operations/facts.blade.php
+resources/views/components/tim/operations/filter.blade.php
+resources/views/components/tim/operations/progress.blade.php
+resources/views/components/tim/projects.blade.php
+resources/views/components/tim/stats.blade.php
+resources/views/components/tim/work/avatar.blade.php
+resources/views/components/tim/work/form.blade.php
+resources/views/components/tim/work/history.blade.php
+resources/views/components/tim/work/receipt.blade.php
+resources/views/components/tim/work/results.blade.php
+resources/views/layouts/pelanggan.blade.php
+resources/views/layouts/tim-auth.blade.php
+resources/views/layouts/tim.blade.php
+resources/views/pelanggan/beranda.blade.php
+resources/views/pelanggan/booking/create.blade.php
+resources/views/pelanggan/booking/terkirim.blade.php
+resources/views/pelanggan/cek-progres/form.blade.php
+resources/views/pelanggan/paket/index.blade.php
+resources/views/pelanggan/paket/show.blade.php
+resources/views/pelanggan/portofolio.blade.php
+resources/views/tim/bookings/index.blade.php
+resources/views/tim/bookings/show.blade.php
+resources/views/tim/calendar/index.blade.php
+resources/views/tim/crew/index.blade.php
+resources/views/tim/crew/show.blade.php
+resources/views/tim/dashboard/admin.blade.php
+resources/views/tim/dashboard/editor.blade.php
+resources/views/tim/dashboard/owner.blade.php
+resources/views/tim/login.blade.php
+resources/views/tim/projects/index.blade.php
+resources/views/tim/projects/show.blade.php
+resources/views/tim/tasks/index.blade.php
+resources/views/tim/tasks/progress.blade.php
+resources/views/tim/tasks/results.blade.php
+resources/views/tim/tasks/show.blade.php
+resources/views/welcome.blade.php
+routes/console.php
+routes/web.php
+=== F. BRANCH UI: PEMAKAIAN ROUTE/FIELD/VARIABEL === 
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/booking/calendar.blade.php:5:        <input type="date" id="tanggal_diminta" name="tanggal_diminta" value="{{ old('tanggal_diminta') }}" min="{{ now('Asia/Jakarta')->toDateString() }}" required x-model="date" @change="dateChanged($event.target.value)"
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/booking/calendar.blade.php:11:    <p id="tanggal_diminta-error" class="booking-error" aria-live="polite" x-text="errors.tanggal_diminta || ''">@error('tanggal_diminta'){{ $message }}@enderror</p>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/booking/field.blade.php:5:        <textarea id="{{ $name }}" name="{{ $name }}" maxlength="{{ $maxlength }}" rows="2" placeholder="{{ $placeholder }}" @required($required)
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/booking/field.blade.php:6:            aria-describedby="{{ $name }}-error" aria-invalid="{{ $errors->has($name) ? 'true' : 'false' }}" :aria-invalid="Boolean(errors.{{ $name }})">{{ old($name) }}</textarea>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/booking/field.blade.php:8:        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name) }}" placeholder="{{ $placeholder }}" maxlength="{{ $maxlength }}" @required($required) {{ $attributes }}
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/booking/field.blade.php:11:    <p id="{{ $name }}-error" class="booking-error" aria-live="polite" x-text="errors.{{ $name }} || ''">@error($name){{ $message }}@enderror</p>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/header.blade.php:3:        <a href="{{ route('beranda') }}" class="wordmark" aria-label="Wevsnap — Beranda">
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/header.blade.php:9:            <a href="{{ route('booking.create') }}" class="booking-button desktop-booking"
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/header.blade.php:20:        <div class="px-5 pb-5 lg:hidden"><x-pelanggan.navigation variant="footer" /><a href="{{ route('booking.create') }}" class="booking-button mt-3">Ajukan Booking</a></div>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/home/booking-cta.blade.php:6:        <a href="{{ route('booking.create') }}" class="appointment-booking">Ajukan Booking<span class="lg:hidden" aria-hidden="true"> →</span></a>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/home/booking-cta.blade.php:7:        <a href="{{ route('cek-progres.form') }}" class="appointment-progress">Cek Status Progres</a>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/home/hero.blade.php:8:            <a href="{{ route('paket.index') }}" class="hero-package-link"><span class="lg:hidden">Lihat Paket</span><span class="hidden lg:inline">Lihat Pilihan Paket</span><span aria-hidden="true">→</span></a>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/home/hero.blade.php:9:            <a href="{{ route('portofolio.index') }}" class="hero-portfolio-link">Jelajahi hasil karya <span aria-hidden="true">↘</span></a>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/home/packages.blade.php:5:    <x-pelanggan.package-grid :pakets="$pakets" />
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/navigation.blade.php:21:        <a href="{{ route($link['route']) }}"
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:3:    $variant = match ($paket->nama_paket) {
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:9:    $isDemo = str_contains(mb_strtoupper((string) $paket->deskripsi), '[DEMO]');
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:13:        <div class="catalog-brand" aria-hidden="true"><span>WEVSNAP</span><span>{{ mb_strtoupper($paket->nama_paket) }}</span></div>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:20:        <h3 class="package-name">{{ $paket->nama_paket }}</h3>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:24:        <p class="package-price"><x-pelanggan.package-price :value="$paket->harga" :demo="$isDemo" /></p>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:30:        <p class="package-mobile-price"><x-pelanggan.package-price :value="$paket->harga" :demo="$isDemo" /></p>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:31:        <p class="package-duration">{{ ! $isDemo && $paket->durasi_jam > 0 ? 'Durasi '.$paket->durasi_jam.' jam' : 'Durasi belum dikonfirmasi' }}</p>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:32:        <p class="package-description">{{ $paket->deskripsi ?: 'Rincian layanan belum tersedia.' }}</p>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-card.blade.php:33:        <a href="{{ route('paket.show', ['paket' => $paket->id]) }}" class="package-detail">Lihat detail paket <span aria-hidden="true">→</span><span class="sr-only"> {{ $paket->nama_paket }}</span></a>
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-grid.blade.php:4:    $visiblePackages = collect($pakets)->where('aktif', true)->sortBy(fn ($paket) => $packageOrder[$paket->nama_paket] ?? 3);
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-grid.blade.php:10:        @foreach ($visiblePackages as $paket)
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/package-grid.blade.php:11:            <x-pelanggan.package-card :paket="$paket" :presentation="$presentation" />
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/progress/result.blade.php:5:    $paket = $booking->relationLoaded('paket') ? $booking->getRelation('paket')?->nama_paket : null;
+origin/feature/ui-pelanggan:resources/views/components/pelanggan/progress/result.blade.php:13:        <div><dt>Paket</dt><dd>{{ $paket ?: 'Data paket belum tersedia' }}</dd></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/logout.blade.php:7:    <form action="{{ route($target->getName()) }}" method="POST" @submit="loggingOut = true">
+origin/feature/ui-pelanggan:resources/views/components/tim/logout.blade.php:8:        @csrf
+origin/feature/ui-pelanggan:resources/views/components/tim/navigation.blade.php:17:            <a href="{{ $ready ? route($target->getName()) : ($active === 'dashboard' ? '#tim-ringkasan' : '#konten-tim') }}" @if ($key === $active) aria-current="page" @endif @click="if (menuOpen) closeMenu()">
+origin/feature/ui-pelanggan:resources/views/components/tim/operations/decision.blade.php:8:        'oldReason' => old('alasan_penolakan', ''), 'reasonError' => $errors->first('alasan_penolakan')];
+origin/feature/ui-pelanggan:resources/views/components/tim/operations/decision.blade.php:24:                @csrf
+origin/feature/ui-pelanggan:resources/views/components/tim/operations/decision.blade.php:26:                <div x-show="action === 'reject' && !confirmed"><label for="ops-reason">Alasan penolakan karena jadwal bentrok</label><textarea id="ops-reason" x-ref="reason" name="alasan_penolakan" maxlength="1000" rows="3" x-model="reason" :disabled="sending" :aria-invalid="Boolean(fieldError)" aria-describedby="ops-reason-error">{{ old('alasan_penolakan') }}</textarea></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:16:        'status' => old('status_pekerjaan', $record['status_pekerjaan'] ?? ''), 'percent' => $percentageField ? old($percentageField, $record['persentase_progres'] ?? '') : ($record['persentase_progres'] ?? ''),
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:17:        'note' => old('catatan', ''), 'link' => old('tautan_hasil', ''), 'name' => $nameField ? old($nameField, $record['nama'] ?? $record['name'] ?? '') : ($record['nama'] ?? $record['name'] ?? ''),
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:18:        'role' => old('role', $record['role'] ?? ''), 'active' => old('aktif', isset($record['aktif']) && is_bool($record['aktif']) ? ($record['aktif'] ? '1' : '0') : ''), 'errors' => $fieldErrors];
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:24:        @csrf
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:25:        @if ($method !== 'POST')<input type="hidden" name="_method" value="{{ $method }}">@endif
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:28:                <div class="work-field"><label for="work-status">Status pekerjaan</label><select id="work-status" x-ref="status" name="status_pekerjaan" x-model="status" required aria-describedby="work-status-error" :aria-invalid="Boolean(errors.status)"><option value="">Pilih status</option>@foreach ($adapter['task_statuses'] as $value => $label)<option value="{{ $value }}" @selected($config['status'] === $value)>{{ $label }}</option>@endforeach</select><p id="work-status-error" class="work-field-error" aria-live="polite" x-text="errors.status || ''">{{ $errors->first('status_pekerjaan') }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:29:                <div class="work-field"><label for="work-percent">Persentase progres</label><input id="work-percent" x-ref="percent" @if ($percentageField) name="{{ $percentageField }}" @endif type="number" min="0" max="100" step="1" value="{{ $config['percent'] }}" x-model="percent" required aria-describedby="work-percent-error" :aria-invalid="Boolean(errors.percent)"><p id="work-percent-error" class="work-field-error" aria-live="polite" x-text="errors.percent || ''">{{ $percentageField ? $errors->first($percentageField) : '' }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:30:                <div class="work-field"><label for="work-note">Catatan Editor (opsional)</label><textarea id="work-note" x-ref="note" name="catatan" x-model="note" rows="4" maxlength="2000" aria-describedby="work-note-error" :aria-invalid="Boolean(errors.note)">{{ old('catatan') }}</textarea><p id="work-note-error" class="work-field-error" aria-live="polite" x-text="errors.note || ''">{{ $errors->first('catatan') }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:33:                <div class="work-field"><label for="work-link">Tautan hasil</label><input id="work-link" x-ref="link" name="tautan_hasil" type="url" x-model="link" value="{{ old('tautan_hasil') }}" maxlength="2048" placeholder="https://" required aria-describedby="work-link-error" :aria-invalid="Boolean(errors.link)"><p id="work-link-error" class="work-field-error" aria-live="polite" x-text="errors.link || ''">{{ $errors->first('tautan_hasil') }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:36:                <div class="work-field"><label for="work-name">Nama anggota</label><input id="work-name" x-ref="name" @if ($nameField) name="{{ $nameField }}" @endif type="text" x-model="name" value="{{ $config['name'] }}" maxlength="255" required aria-describedby="work-name-error" :aria-invalid="Boolean(errors.name)"><p id="work-name-error" class="work-field-error" aria-live="polite" x-text="errors.name || ''">{{ $nameField ? $errors->first($nameField) : '' }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:37:                <div class="work-field"><label for="work-role">Peran</label><select id="work-role" x-ref="role" name="role" x-model="role" required aria-describedby="work-role-error" :aria-invalid="Boolean(errors.role)"><option value="">Pilih peran</option>@foreach ($adapter['roles'] as $value => $label)<option value="{{ $value }}" @selected($config['role'] === $value)>{{ $label }}</option>@endforeach</select><p id="work-role-error" class="work-field-error" aria-live="polite" x-text="errors.role || ''">{{ $errors->first('role') }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/form.blade.php:38:                <div class="work-field"><label for="work-active">Status anggota</label><select id="work-active" x-ref="active" name="aktif" x-model="active" required aria-describedby="work-active-error" :aria-invalid="Boolean(errors.active)"><option value="">Pilih status</option><option value="1" @selected((string) $config['active'] === '1')>Aktif</option><option value="0" @selected((string) $config['active'] === '0')>Nonaktif</option></select><p id="work-active-error" class="work-field-error" aria-live="polite" x-text="errors.active || ''">{{ $errors->first('aktif') }}</p></div>
+origin/feature/ui-pelanggan:resources/views/components/tim/work/receipt.blade.php:4:<div data-work-result data-target-id="{{ $targetId }}" data-kind="{{ $kind }}" data-status-pekerjaan="{{ $status }}" data-percentage="{{ $percentage }}" data-tautan-hasil="{{ $link }}" data-name="{{ $name }}" data-role="{{ $role }}" data-active="{{ $active }}">Penyimpanan dikonfirmasi oleh server.</div>
+origin/feature/ui-pelanggan:resources/views/layouts/pelanggan.blade.php:5:    <meta name="viewport" content="width=device-width, initial-scale=1">
+origin/feature/ui-pelanggan:resources/views/layouts/tim-auth.blade.php:5:    <meta name="viewport" content="width=device-width, initial-scale=1">
+origin/feature/ui-pelanggan:resources/views/layouts/tim.blade.php:4:    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+origin/feature/ui-pelanggan:resources/views/layouts/tim.blade.php:21:        <main id="konten-tim" class="team-access-unavailable"><h1>Portal Tim belum tersedia</h1><p>Masuk melalui layanan autentikasi tim yang sah untuk mengakses dashboard sesuai peran.</p><a class="team-secondary" href="{{ route('beranda') }}">← Kembali ke website pelanggan</a></main>
+origin/feature/ui-pelanggan:resources/views/layouts/tim.blade.php:27:            <div class="team-sidebar-bottom"><x-tim.logout :route-name="$authContract['logout_route'] ?? null" /><div class="team-user-card"><span class="team-initials" aria-hidden="true">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span><div><strong>{{ $name }}</strong><span>Peran: {{ $ui['roles'][$actualRole] }}</span></div></div></div>
+origin/feature/ui-pelanggan:resources/views/layouts/tim.blade.php:35:                    <div class="team-profile-panel"><strong>{{ $name }}</strong><p>Peran: {{ $ui['roles'][$actualRole] }}</p><x-tim.logout :route-name="$authContract['logout_route'] ?? null" /></div>
+origin/feature/ui-pelanggan:resources/views/layouts/tim.blade.php:39:                <a href="{{ $teamBackUrl ?? route('beranda') }}" class="team-back"><img src="{{ asset('images/wevsnap/team/back.svg') }}" alt="">Kembali</a>
+origin/feature/ui-pelanggan:resources/views/layouts/tim.blade.php:45:            <div class="team-mobile-menu-panel"><div class="team-menu-heading"><h2 id="team-menu-title">Menu {{ $ui['roles'][$peran] }}</h2><button type="button" @click="closeMenu()" aria-label="Tutup menu tim">×</button></div><p>Peran: {{ $ui['roles'][$actualRole] }}</p><x-tim.navigation :peran="$peran" :routes="$teamRoutes ?? []" :active="$teamActive ?? 'dashboard'" /><x-tim.logout :route-name="$authContract['logout_route'] ?? null" /><p class="team-menu-notice" role="status" x-text="notice"></p></div>
+origin/feature/ui-pelanggan:resources/views/pelanggan/beranda.blade.php:10:        <x-pelanggan.home.packages :pakets="$pakets" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:6:    $visiblePackages = collect($pakets ?? [])->where('aktif', true);
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:7:    $selectedPackage = (string) old('paket_layanan_id', $paketTerpilih->id ?? '');
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:11:        'date' => old('tanggal_diminta', ''),
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:15:        'successUrl' => route('booking.terkirim'),
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:20:        <a href="{{ route('paket.index') }}" class="booking-back">← Kembali</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:23:        <form x-ref="form" action="{{ route('booking.store') }}" method="POST" @submit.prevent="review()" :aria-busy="submitting">
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:24:            @csrf
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:28:                    <x-pelanggan.booking.field :errors="$errors" name="nama" label="Nama lengkap" placeholder="Masukkan nama pelanggan" autocomplete="name" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:29:                    <x-pelanggan.booking.field :errors="$errors" name="nomor_whatsapp" label="Nomor WhatsApp" placeholder="Masukkan nomor WhatsApp" type="tel" maxlength="25" autocomplete="tel" inputmode="tel" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:30:                    <x-pelanggan.booking.field :errors="$errors" name="jenis_acara" label="Jenis acara" placeholder="Masukkan jenis acara" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:32:                    <x-pelanggan.booking.field :errors="$errors" name="lokasi" label="Lokasi acara" placeholder="Masukkan lokasi acara" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:33:                    <x-pelanggan.booking.field :errors="$errors" name="catatan" label="Catatan" placeholder="Tambahkan informasi acara jika diperlukan" type="textarea" :required="false" maxlength="2000" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:41:                            @foreach ($visiblePackages as $paket)
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:42:                                @php($variant = match ($paket->nama_paket) { 'Emerald Moment' => 'emerald', 'Sapphire Moment' => 'sapphire', 'Diamond Moment' => 'diamond', default => null })
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:44:                                    <input type="radio" name="paket_layanan_id" value="{{ $paket->id }}" @checked($selectedPackage === (string) $paket->id) required
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:47:                                    <span>{{ $paket->nama_paket }}</span>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:48:                                    <span class="booking-package-price"><x-pelanggan.package-price :value="$paket->harga" :demo="str_contains(mb_strtoupper((string) $paket->deskripsi), '[DEMO]')" /></span>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:53:                    <p id="paket_layanan_id-error" class="booking-error" aria-live="polite" x-text="errors.paket_layanan_id || ''">@error('paket_layanan_id'){{ $message }}@enderror</p>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/create.blade.php:59:                <a href="{{ route('paket.index') }}" class="booking-secondary">Batal</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/terkirim.blade.php:6:        @if (session('kode_booking'))
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/terkirim.blade.php:8:            <p>Kode booking: <strong>{{ session('kode_booking') }}</strong></p>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/terkirim.blade.php:11:            <a href="{{ route('cek-progres.form') }}" class="booking-primary">Cek Progres Proyek</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/booking/terkirim.blade.php:16:        <a href="{{ route('beranda') }}" class="booking-secondary">Kembali ke Beranda</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/cek-progres/form.blade.php:12:        <a class="customer-progress-back" href="{{ route('cek-progres.form') }}" x-show="hasResult" @unless ($hasBooking) x-cloak @endunless>← Kembali ke pencarian</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/cek-progres/form.blade.php:19:                <form x-ref="form" action="{{ route('cek-progres.cek') }}" method="POST" @submit.prevent="search()" :aria-busy="loading">
+origin/feature/ui-pelanggan:resources/views/pelanggan/cek-progres/form.blade.php:20:                    @csrf
+origin/feature/ui-pelanggan:resources/views/pelanggan/cek-progres/form.blade.php:22:                    <input x-ref="code" type="text" id="kode_booking" name="kode_booking" value="{{ old('kode_booking') }}" maxlength="255" required autocomplete="off" spellcheck="false" autocapitalize="off"
+origin/feature/ui-pelanggan:resources/views/pelanggan/cek-progres/form.blade.php:42:                <a class="customer-progress-back-search" href="{{ route('cek-progres.form') }}" x-show="hasResult" @unless ($hasBooking) x-cloak @endunless>← Kembali ke pencarian</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/paket/index.blade.php:13:            <x-pelanggan.package-grid :pakets="$pakets ?? []" presentation="catalog" />
+origin/feature/ui-pelanggan:resources/views/pelanggan/paket/show.blade.php:3:    $selectedPackage = $paket ?? null;
+origin/feature/ui-pelanggan:resources/views/pelanggan/paket/show.blade.php:17:                <a href="{{ route('paket.index') }}" class="detail-back"><span aria-hidden="true">←</span> Kembali ke paket</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/paket/show.blade.php:51:                    <a href="{{ route('booking.create', ['paket' => $selectedPackage->id]) }}" class="detail-booking-link"><span class="lg:hidden">Pilih {{ $selectedPackage->nama_paket }}</span><span class="hidden lg:inline">Ajukan Booking Sekarang</span><span aria-hidden="true">→</span></a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/paket/show.blade.php:59:                <a href="{{ route('paket.index') }}" class="booking-button mt-6">Kembali ke paket</a>
+origin/feature/ui-pelanggan:resources/views/pelanggan/portofolio.blade.php:26:                <a href="{{ route('booking.create') }}" class="booking-button">Ajukan Booking <span aria-hidden="true">→</span></a>
+origin/feature/ui-pelanggan:resources/views/tim/bookings/index.blade.php:7:    $teamBackUrl = ($ops['url'])($teamRoutes['dashboard'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/bookings/show.blade.php:6:    $teamBackUrl = ($ops['url'])($teamRoutes['inbox'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/calendar/index.blade.php:6:    $teamBackUrl = ($ops['url'])($teamRoutes['dashboard'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/crew/index.blade.php:6:    $teamBackUrl = ($ops['url'])($teamRoutes['dashboard'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/crew/index.blade.php:20:                <x-tim.work.avatar :name="$name" :url="$member['foto_url'] ?? null" /><div class="work-crew-copy"><h3>{{ $name }}</h3><p>Peran: {{ $work['roles'][$member['role'] ?? ''] ?? 'Belum tersedia' }}</p><p class="ops-muted">{{ $member['proyek_ringkas'] ?? 'Informasi penugasan belum tersedia.' }}</p><p class="work-member-status">Status: {{ $member['status_label'] ?? (isset($member['aktif']) && is_bool($member['aktif']) ? ($member['aktif'] ? 'Aktif' : 'Nonaktif') : 'Belum tersedia') }}</p>@unless ($url)<p class="ops-muted">Detail anggota belum dapat dibuka.</p>@endunless</div>
+origin/feature/ui-pelanggan:resources/views/tim/crew/show.blade.php:5:    $teamBackUrl = ($ops['url'])($teamRoutes['crew'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/crew/show.blade.php:12:        <div class="work-two-columns"><section class="team-panel work-member-detail"><x-tim.work.avatar :name="$memberName" :url="$member['foto_url'] ?? null" /><h2>{{ $memberName }}</h2><x-tim.operations.facts :items="['Nama' => $memberName, 'Peran' => $work['roles'][$member['role'] ?? ''] ?? null, 'Status' => $member['status_label'] ?? (isset($member['aktif']) && is_bool($member['aktif']) ? ($member['aktif'] ? 'Aktif' : 'Nonaktif') : null), 'Penugasan' => $member['proyek_ringkas'] ?? null]" />
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:11:    $loginConfig = ['identifier' => $identifier, 'endpoint' => $loginReady ? route($loginRoute->getName()) : null,
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:12:        'successUrl' => $successRoute && in_array('GET', $successRoute->methods(), true) ? route($successRoute->getName()) : null,
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:34:            <a href="{{ route('beranda') }}" class="team-secondary">Lihat website pelanggan</a>
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:39:            <form x-ref="form" method="POST" @if ($loginReady) action="{{ route($loginRoute->getName()) }}" @endif @submit.prevent="submit()" :aria-busy="submitting">
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:40:                @csrf
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:42:                <input id="team-identifier" x-ref="identifier" @if ($loginReady) name="{{ $identifier }}" @endif type="{{ $identifier === 'username' ? 'text' : 'email' }}" autocomplete="username" maxlength="255" value="{{ old($identifier) }}" placeholder="{{ $identifier === 'username' ? 'Masukkan nama pengguna' : 'Masukkan email' }}" required :readonly="submitting" :aria-invalid="Boolean(errors.identifier)" aria-describedby="team-identifier-error" @keydown.enter.prevent="submit()">
+origin/feature/ui-pelanggan:resources/views/tim/login.blade.php:46:                    <input id="team-password" x-ref="password" @if ($loginReady) name="password" @endif type="password" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" placeholder="Masukkan kata sandi" required :readonly="submitting" :aria-invalid="Boolean(errors.password)" aria-describedby="team-password-error" @keydown.enter.prevent="submit()">
+origin/feature/ui-pelanggan:resources/views/tim/projects/index.blade.php:6:    $teamBackUrl = ($ops['url'])($teamRoutes['dashboard'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/projects/show.blade.php:6:    $teamBackUrl = ($ops['url'])($teamRoutes['monitoring'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/tasks/index.blade.php:5:    $teamBackUrl = ($ops['url'])($teamRoutes['dashboard'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/tasks/progress.blade.php:6:    $teamBackUrl = ($taskVisible ? ($ops['url'])($workRoutes['task-show'] ?? null, $task['detail_params'] ?? []) : null) ?? ($ops['url'])($teamRoutes['tasks'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/tasks/results.blade.php:6:    $teamBackUrl = ($taskVisible ? ($ops['url'])($workRoutes['task-show'] ?? null, $task['detail_params'] ?? []) : null) ?? ($ops['url'])($teamRoutes['tasks'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/tim/tasks/show.blade.php:5:    $teamBackUrl = ($ops['url'])($teamRoutes['tasks'] ?? null) ?? route('beranda');
+origin/feature/ui-pelanggan:resources/views/welcome.blade.php:5:        <meta name="viewport" content="width=device-width, initial-scale=1">
+origin/feature/ui-pelanggan:resources/views/welcome.blade.php:7:        <title>{{ config('app.name', 'Laravel') }}</title>
+origin/feature/ui-pelanggan:resources/views/welcome.blade.php:33:                            href="{{ route('login') }}"
+origin/feature/ui-pelanggan:resources/views/welcome.blade.php:41:                                href="{{ route('register') }}"
+=== G. BRANCH UI: package.json === 
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.0.0",
+        "concurrently": "^10.0.3",
+        "laravel-vite-plugin": "^3.1",
+        "tailwindcss": "^4.0.0",
+        "vite": "^8.0.0"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "alpinejs": "^3.17.5"
+    }
+}
