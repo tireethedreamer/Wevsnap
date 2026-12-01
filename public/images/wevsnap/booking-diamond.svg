@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Permata / Diamond">
+<path id="Vector" d="M2.84375 4.375L4.8125 1.96875H9.1875L11.375 4.375L7 12.25L2.84375 4.375Z" fill="#C6DFEC" stroke-width="0.4375" stroke="#668AA4"/>
+<path id="Vector_2" d="M2.84375 4.375H5.46875M5.46875 4.375H8.53125M5.46875 4.375L4.8125 1.96875M5.46875 4.375L7 12.25L8.53125 4.375M5.46875 4.375L7 1.96875L8.53125 4.375M8.53125 4.375H11.375M8.53125 4.375L9.1875 1.96875" stroke-width="0.4375" stroke="white"/>
+<path id="Vector_3" opacity="0.8" d="M2.84375 4.375H5.46875L7 12.25" fill="#E8F8FF"/>
+<g id="Vector_4">
+<path d="M10.0625 0.65625V2.625ZM9.07812 1.64062H11.0469Z" fill="black"/>
+<path d="M10.0625 0.65625V2.625M9.07812 1.64062H11.0469" stroke-width="0.4375" stroke-linecap="round" stroke="#668AA4"/>
+</g>
+</g>
+</svg>
