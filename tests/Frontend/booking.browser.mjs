@@ -135,7 +135,7 @@ try {
     await go('/empty'); assert.equal(await evaluate('document.querySelector("[type=submit]").disabled'), true);
     postStatus = 303;
     await go('/booking'); await fill(); await click('[type=submit]'); await click('.booking-dialog .booking-primary');
-    await until('location.pathname === "/booking/terkirim" && document.body.textContent.includes("KODE-SIMULASI-UI")');
+    await until('location.pathname === "/booking/terkirim" && document.body?.textContent.includes("KODE-SIMULASI-UI")');
     console.log('PASS empty state and simulated real-server redirect contract');
     assert.deepEqual(browserErrors, [], 'No JavaScript exceptions');
     await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ viewports: [390,768,1024,1440], posts, browserErrors, result: 'passed', fixturesOnly: true }, null, 2));

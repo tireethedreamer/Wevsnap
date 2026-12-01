@@ -62,7 +62,7 @@ try{
     await go('owner-crew');assert.equal(await evaluate('document.querySelectorAll(".work-crew-card").length'),3);
     await go('tasks');await value('#work-task-filter','selesai');await until('[...document.querySelectorAll(".work-task-card")].filter(e=>getComputedStyle(e).display!=="none").length===1');
     await value('#work-task-filter','');await click('.work-task-card');await until('location.pathname === "/tasks/301"');
-    await click('.work-guidance .team-primary');await until('location.pathname === "/tasks/301/progress"');await go('progress');
+    await go('task');await click('.work-guidance .team-primary');await until('location.pathname === "/tasks/301/progress"');await go('progress');
     await value('#work-percent','101');await click('.work-submit');await until('document.activeElement.id === "work-percent"');assert.equal(posts,0);
     await value('#work-percent','55');await click('.work-submit');assert.match(await evaluate(`${data}.message`),/belum tersedia/);assert.equal(posts,0);
     await go('unauthorized');assert.equal(await evaluate('!!document.querySelector(".work-form")'),false);assert.doesNotMatch(await evaluate('document.body.textContent'),/Catatan Editor simulasi yang sama/);

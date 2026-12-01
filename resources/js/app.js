@@ -40,8 +40,12 @@ Alpine.data('customerNavigation', () => ({
         // A queued close event may arrive after the user opens the dialog again.
         if (this.$refs.menu.open) return;
 
+        const wasOpen = this.isOpen;
         this.isOpen = false;
         document.documentElement.style.overflow = this.previousOverflow;
+        if (wasOpen) this.$nextTick(() => requestAnimationFrame(() => {
+            (innerWidth < 1024 ? this.$refs.trigger : document.getElementById('konten-utama'))?.focus();
+        }));
     },
 }));
 
