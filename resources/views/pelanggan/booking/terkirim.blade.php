@@ -3,15 +3,14 @@
 @section('content')
 <div class="booking-page">
     <section class="booking-receipt">
-        @if (session('kode_booking'))
-            <h1>Permintaanmu sudah terkirim</h1>
-            <p>Kode booking: <strong>{{ session('kode_booking') }}</strong></p>
+        @if ($pengajuanTerkirim ?? false)
+            <h1>Permintaan berhasil dikirim</h1>
             <p>Status: Menunggu Konfirmasi</p>
             <p>Kami akan menghubungimu melalui WhatsApp untuk konfirmasi jadwal.</p>
-            <a href="{{ route('cek-progres.form') }}" class="booking-primary">Cek Progres Proyek</a>
+            <div x-data x-init="$refs.success.showModal()"><dialog x-ref="success" class="booking-dialog" aria-labelledby="booking-success-title" @click="if ($event.target === $el) $el.close()"><div class="booking-dialog-content"><h2 id="booking-success-title">Permintaan berhasil dikirim</h2><p>Pengajuanmu sudah diterima dan menunggu konfirmasi Admin.</p><a href="{{ route('beranda') }}" class="booking-primary" autofocus>Kembali ke Beranda</a></div></dialog></div>
         @else
             <h1>Konfirmasi booking belum tersedia</h1>
-            <p>Belum ada kode booking dari server. Pengiriman belum dapat dikonfirmasi.</p>
+            <p>Pengiriman belum dapat dikonfirmasi.</p>
         @endif
         <a href="{{ route('beranda') }}" class="booking-secondary">Kembali ke Beranda</a>
     </section>

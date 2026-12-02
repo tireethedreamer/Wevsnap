@@ -55,7 +55,7 @@ Foreign key untuk anak wajib **kecuali** skenario draft yang benar-benar disepak
 
 Status **booking** di atas mengikuti skenario UML. Nilai status **proyek/penugasan/hasil** merupakan normalisasi teknis awal dari contoh pada skenario; konfirmasi ke mitra sebelum dipakai sebagai enum final. Informasi tanggal alternatif **tidak otomatis mengubah booking menjadi disetujui**.
 
-`kode_booking` harus unik, acak dan **tidak mudah ditebak**, bukan sekadar ID berurutan. Cek progres butuh autentikasi/otorisasi akses publik berbasis verifikasi yang telah diputuskan, serta rate limiting.
+`kode_booking` yang telah diterbitkan harus unik, acak dan **tidak mudah ditebak**, bukan sekadar ID berurutan. Sesuai revisi pengguna 2 Desember 2026, kolom ini nullable untuk pengajuan baru dan baru diisi saat Admin/Owner menerima booking. Kode ditampilkan di detail internal dan disampaikan manual ke pelanggan melalui WhatsApp; popup pengajuan publik tidak menampilkan kode. Migration `2026_12_03_000003` mengubah nullability tanpa menghapus kode lama. Cek progres butuh autentikasi/otorisasi akses publik berbasis verifikasi yang telah diputuskan, serta rate limiting.
 
 ## 5. Integritas dan keamanan data
 
@@ -67,6 +67,13 @@ Status **booking** di atas mengikuti skenario UML. Nilai status **proyek/penugas
 - Password di-hash lewat fasilitas Laravel; authorization untuk portal internal.
 
 ## 6. Kewajiban sebelum tim membuat migration
+
+### Tambahan implementasi Portal Tim — 2 Desember 2026
+
+Migration `2026_12_03_000001` menambahkan `users.role` (default `editor`) dan `users.aktif` (default false). Kolom akun Laravel yang sudah ada `name`/`email` dipertahankan sebagai pemetaan nama/login; ini pengecualian teknis terhadap rancangan `nama`/`username`, bukan persetujuan mitra yang sudah final.
+
+Migration `2026_12_03_000002` membuat enam tabel domain tersisa: `jadwal`, `proyek`, `penugasan`, `checklist_pekerjaan`, `progres_pekerjaan`, `hasil_pekerjaan`, dengan PK/FK unsigned big integer dan restrict delete. Tanggal final sementara unique (satu acara per tanggal); jam mulai/selesai wajib diisi saat fiksasi. `status_jadwal` memakai `terkonfirmasi`. Progres numerik tersimpan sebagai unsigned tiny integer pada penugasan dan riwayat, tervalidasi 0–100. Lihat `docs/TEAM_BACKEND.md` untuk asumsi dan batasannya. Tidak ada migration lama yang diedit.
+
 
 - Pastikan semua anggota mengikuti nama tabel baku di bagian 2 (`users` untuk akun internal, tabel domain singular) sebelum migration pertama.
 - Sepakati format kode booking dan verifikasi pelanggan.

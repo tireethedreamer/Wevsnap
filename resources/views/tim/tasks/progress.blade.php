@@ -13,6 +13,17 @@
             <h3>Kelengkapan pekerjaan</h3>@forelse ($checklist ?? [] as $entry)<article class="work-checklist"><span aria-hidden="true">{{ ($entry['selesai'] ?? null) === true ? '✓' : '○' }}</span><div><h4>{{ $entry['uraian'] ?? 'Uraian belum tersedia' }}</h4><p>{{ ($entry['selesai'] ?? null) === true ? 'Selesai' : (($entry['selesai'] ?? null) === false ? 'Belum selesai' : 'Status belum tersedia') }}</p></div></article>@empty<p class="team-empty">Checklist pekerjaan belum tersedia.</p>@endforelse
         </section><x-tim.work.form kind="progress" :record="$task" :contract="$progressContract ?? []" :errors="$errors ?? new \Illuminate\Support\ViewErrorBag" /></div>
         <x-tim.work.history :entries="$riwayatProgres ?? []" />
+        @if (!empty($progressContract))
+            <section class="team-panel team-operation-form"><h2>Perbarui checklist</h2>
+                @forelse ($checklist ?? [] as $entry)
+                    <form action="{{ route('tim.checklist.update', ['task' => $task['id'], 'checklist' => $entry['id']]) }}" method="POST" class="team-checklist-action">
+                        @csrf
+                        <input type="hidden" name="selesai" value="{{ $entry['selesai'] ? '0' : '1' }}">
+                        <span>{{ $entry['uraian'] }}</span><button class="team-secondary">{{ $entry['selesai'] ? 'Tandai belum selesai' : 'Tandai selesai' }}</button>
+                    </form>
+                @empty<p class="team-empty">Belum ada checklist.</p>@endforelse
+            </section>
+        @endif
     @else<p class="team-empty ops-empty" role="status">Data pekerjaan belum tersedia atau penugasan tidak dapat diverifikasi.</p>@endif
 </div>
 @endsection

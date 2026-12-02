@@ -1,6 +1,6 @@
 # WEVSNAP — Panduan Implementasi Kolaboratif
 
-> **Status:** Desain antarmuka pelanggan dan tim sudah tersedia di Figma; dokumen analisis/perancangan UML sudah dibuat; **coding belum dimulai** saat paket panduan ini disusun (26 November 2026). Jangan mengklaim fitur sudah berjalan sebelum diuji.
+> **Status implementasi (2 Desember 2026):** UI pelanggan dan penyimpanan pengajuan booking tersedia. Backend Portal Tim Owner/Admin/Editor sudah terhubung ke UI dan diuji pada branch `feature/team-portal`; lihat [`docs/TEAM_BACKEND.md`](./docs/TEAM_BACKEND.md) untuk fitur, akun demo, migration, hasil tes, dan asumsi yang perlu review. Cek progres publik belum diimplementasikan. Aplikasi belum dinyatakan siap produksi.
 
 ## Cara menggunakan paket ini
 

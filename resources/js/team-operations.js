@@ -73,7 +73,7 @@ export function opsCalendar(config = {}) {
 export function opsDecision(config = {}) {
     return {
         action: '', manualConfirmed: false, sending: false, confirmed: false, reason: config.oldReason || '', fieldError: config.reasonError || '',
-        title: '', message: '', confirmedStatus: '', error: false,
+        title: '', message: '', confirmedStatus: '', bookingCode: '', error: false,
         open(action) {
             if (this.sending || this.confirmed) return;
             this.action = action; this.error = false; this.fieldError = ''; this.message = ''; this.manualConfirmed = false;
@@ -82,8 +82,6 @@ export function opsDecision(config = {}) {
                 this.action = 'conflict'; this.title = 'Jadwal bentrok'; this.message = 'Periksa jadwal dan penugasan kru. Tawarkan alternatif secara manual melalui WhatsApp sebelum memeriksa kembali.';
             } else if (config.conflict !== false && action === 'accept') {
                 this.action = 'unavailable'; this.title = 'Pemeriksaan jadwal belum tersedia'; this.message = 'Belum ada hasil pemeriksaan yang memastikan jadwal dan kru tidak bentrok.';
-            } else if (action === 'reject' && config.conflict !== true) {
-                this.action = 'unavailable'; this.title = 'Penolakan karena bentrok belum dapat dilanjutkan'; this.message = 'Data pemeriksaan belum menunjukkan jadwal bentrok untuk permintaan ini.';
             }
             this.$refs.dialog.showModal();
         },
@@ -94,8 +92,8 @@ export function opsDecision(config = {}) {
             if (this.action === 'accept' && (!this.manualConfirmed || config.conflict !== false)) {
                 this.fieldError = 'Periksa jadwal/kru dan konfirmasi manual WhatsApp terlebih dahulu.'; return;
             }
-            if (this.action === 'reject' && (config.conflict !== true || !this.reason.trim() || this.reason.trim().length > 1000)) {
-                this.fieldError = 'Isi alasan penolakan terkait jadwal bentrok (maksimal 1000 karakter).'; this.$refs.reason?.focus(); return;
+            if (this.action === 'reject' && (!this.reason.trim() || this.reason.trim().length > 1000)) {
+                this.fieldError = 'Isi alasan penolakan (maksimal 1000 karakter).'; this.$refs.reason?.focus(); return;
             }
             const endpoint = this.action === 'accept' ? config.acceptUrl : config.rejectUrl;
             if (!endpoint) { this.error = true; this.message = 'Layanan keputusan booking belum tersedia. Status booking belum berubah.'; return; }
@@ -105,7 +103,7 @@ export function opsDecision(config = {}) {
             try {
                 const body = new FormData(this.$refs.form);
                 if (this.action !== 'reject') body.delete('alasan_penolakan');
-                const response = await fetch(endpoint, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { Accept: 'text/html, application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal });
+                const response = await fetch(endpoint, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { Accept: 'application/json, text/html', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal });
                 // Pending backend contract: only a server-rendered receipt matching
                 // both booking ID and target status can confirm the decision.
                 if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
@@ -114,13 +112,14 @@ export function opsDecision(config = {}) {
                     const expected = this.action === 'accept' ? 'disetujui' : 'ditolak';
                     if (receipt?.dataset.bookingId === String(config.bookingId) && receipt.dataset.statusBooking === expected) {
                         this.confirmed = true; this.confirmedStatus = expected; this.title = expected === 'disetujui' ? 'Booking diterima' : 'Permintaan ditolak';
+                        this.bookingCode = receipt.dataset.kodeBooking || '';
                         this.message = 'Keputusan telah dikonfirmasi oleh server. Komunikasi WhatsApp tetap dilakukan manual oleh Admin.'; return;
                     }
                 }
                 if (response.status === 422) {
                     const result = await response.json();
-                    const reason = result.errors?.alasan_penolakan;
-                    this.fieldError = Array.isArray(reason) ? String(reason[0]) : 'Periksa kembali data keputusan.';
+                    const messages = Object.values(result.errors || {}).flat();
+                    this.fieldError = messages.length ? messages.join(' ') : 'Periksa kembali data keputusan.';
                 }
                 this.error = true;
                 this.message = response.status === 409 ? 'Data jadwal berubah atau bentrok. Periksa ulang sebelum mengambil keputusan.'

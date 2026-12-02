@@ -52,7 +52,7 @@ Resolusi acuan: **desktop sekitar 1440 px** dan **mobile 390 × 844 px**. Implem
 - Paket dapat terisi otomatis dari tombol “Ajukan Booking” pada halaman detail paket, tetapi tetap diverifikasi server.
 - State tanggal aktif, tidak tersedia, dan input wajib kosong harus jelas sesuai Figma.
 - Jika isian salah, pertahankan data lama dan tampilkan pesan dekat input; jangan simpan booking.
-- Jika berhasil, simpan di DB dan arahkan ke halaman **Permintaan Terkirim** dengan `kode_booking` dan status **Menunggu Konfirmasi**, bukan otomatis “Disetujui”.
+- Revisi pengguna 2 Desember 2026: jika berhasil, tampilkan popup sukses tanpa kode dengan status **Menunggu Konfirmasi**. Halaman **Permintaan Terkirim** menjadi fallback non-JavaScript. Kode dibuat saat Admin/Owner menerima booking dan disampaikan manual melalui WhatsApp. Semua halaman pelanggan mendapat tombol WhatsApp mengambang dari konfigurasi nomor resmi.
 
 ### Cek progres
 - Figma menyediakan layar pencarian booking, pengisian kode dan nomor WhatsApp, hasil cek progres, dan variasi hasil per tahapan.

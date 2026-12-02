@@ -23,6 +23,5 @@ $notice = '<p style="margin:0;padding:8px;text-align:center;background:#eee;font
 foreach (['default' => $data, 'blocked' => $data + ['tanggalTidakTersedia' => [now('Asia/Jakarta')->addDays(2)->toDateString()]], 'empty' => ['pakets' => collect(), 'errors' => new Illuminate\Support\ViewErrorBag]] as $name => $fixture) {
     file_put_contents($output.'/'.$name.'.html', preg_replace('/(<body[^>]*>)/', '$1'.$notice, view('pelanggan.booking.create', $fixture)->render(), 1));
 }
-session()->put('kode_booking', 'KODE-SIMULASI-UI');
-file_put_contents($output.'/receipt.html', view('pelanggan.booking.terkirim')->render());
+file_put_contents($output.'/receipt.html', view('pelanggan.booking.terkirim', ['pengajuanTerkirim' => true])->render());
 echo "UI fixtures rendered without database: $output\n";

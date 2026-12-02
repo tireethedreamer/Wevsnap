@@ -20,3 +20,5 @@ Route::get('/booking/terkirim', [BookingController::class, 'terkirim'])->name('b
 
 Route::get('/cek-progres', [CekProgresController::class, 'form'])->name('cek-progres.form');
 Route::post('/cek-progres', [CekProgresController::class, 'cek'])->name('cek-progres.cek');
+
+require __DIR__.'/team.php';

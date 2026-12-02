@@ -50,8 +50,8 @@ class BookingSubmitTest extends TestCase
         $this->assertSame(StatusBooking::MenungguKonfirmasi, $booking->status_booking);
         $this->assertSame($paket->id, $booking->paket_layanan_id);
         $this->assertSame('6281234567890', $booking->klien->nomor_whatsapp);
-        $this->assertMatchesRegularExpression('/^WVS-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $booking->kode_booking);
-        $response->assertSessionHas('kode_booking', $booking->kode_booking);
+        $this->assertNull($booking->kode_booking);
+        $response->assertSessionMissing('kode_booking')->assertSessionHas('booking_submitted', true);
     }
 
     public function test_nama_dan_jenis_acara_100_karakter_tetap_tersimpan(): void
@@ -86,7 +86,7 @@ class BookingSubmitTest extends TestCase
         $this->assertDatabaseCount('booking', 0);
     }
 
-    public function test_dua_pengajuan_menghasilkan_dua_kode_berbeda(): void
+    public function test_dua_pengajuan_menunggu_konfirmasi_belum_memiliki_kode(): void
     {
         $paket = $this->paket();
 
@@ -94,7 +94,7 @@ class BookingSubmitTest extends TestCase
         $this->post('/booking', $this->dataValid($paket, ['jenis_acara' => 'Wisuda']));
 
         $this->assertDatabaseCount('booking', 2);
-        $this->assertCount(2, Booking::pluck('kode_booking')->unique());
+        $this->assertSame(2, Booking::whereNull('kode_booking')->count());
     }
 
     public function test_nomor_whatsapp_dinormalisasi_dari_format_internasional(): void
@@ -190,21 +190,22 @@ class BookingSubmitTest extends TestCase
         $this->get('/booking/terkirim')->assertRedirect(route('booking.create'));
     }
 
-    public function test_terkirim_untuk_request_ajax_tidak_menghapus_kode(): void
+    public function test_ajax_berhasil_menampilkan_konfirmasi_tanpa_kode_dan_tanpa_redirect(): void
     {
-        $this->withSession(['kode_booking' => 'WVS-TEST-0001'])
-            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
-            ->get('/booking/terkirim')
-            ->assertOk()
-            ->assertSessionHas('kode_booking', 'WVS-TEST-0001');
+        $this->postJson('/booking', $this->dataValid($this->paket()))
+            ->assertCreated()->assertExactJson(['pengajuan_tersimpan' => true])
+            ->assertSessionMissing('kode_booking');
+        $this->assertNull(Booking::firstOrFail()->kode_booking);
     }
 
-    public function test_terkirim_menampilkan_kode_lalu_menghapusnya(): void
+    public function test_konfirmasi_non_javascript_tidak_membocorkan_kode_dari_sesi_lama(): void
     {
-        $this->withSession(['kode_booking' => 'WVS-TEST-0001'])
+        $this->withSession(['booking_submitted' => true, 'kode_booking' => 'WVS-TEST-0001'])
             ->get('/booking/terkirim')
             ->assertOk()
-            ->assertSee('WVS-TEST-0001')
-            ->assertSessionMissing('kode_booking');
+            ->assertSee('Permintaan berhasil dikirim')
+            ->assertDontSee('WVS-TEST-0001')
+            ->assertSessionMissing('booking_submitted');
+        $this->get('/booking/terkirim')->assertRedirect(route('booking.create'));
     }
 }

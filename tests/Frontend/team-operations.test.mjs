@@ -29,13 +29,13 @@ test('calendar filters supplied stages without inventing dates or a clash from o
     calendar.changeMonth(1); assert.equal(calendar.month, 0); assert.equal(calendar.year, 2027);
     assert.equal(calendar.getEvents('2026-12-03')[0].bentrok, undefined);
 });
-test('acceptance blocks unknown/conflicting schedules, rejection requires conflict and a reason', async () => {
+test('acceptance blocks unknown/conflicting schedules, rejection requires a reason', async () => {
     for (const conflict of [null, true, false]) {
         const decision = opsDecision({ conflict });
         decision.$refs = { dialog: { showModal() {} } };
         decision.open('accept');
         assert.equal(decision.action, conflict === false ? 'accept' : conflict === true ? 'conflict' : 'unavailable');
-        decision.open('reject'); assert.equal(decision.action, conflict === true ? 'reject' : 'unavailable');
+        decision.open('reject'); assert.equal(decision.action, 'reject');
     }
     const decision = opsDecision({ conflict: true });
     decision.$refs = { dialog: { showModal() {} }, reason: { focus() {} } };

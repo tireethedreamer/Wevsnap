@@ -31,6 +31,23 @@
 
 ## Format pencatatan keputusan baru
 
+### 2026-12-02 — Revisi waktu pembuatan kode booking dan kontak WhatsApp
+- Permintaan/otorisasi: pengguna meminta popup sukses tanpa kode saat pengajuan pelanggan; kode baru dibuat saat Admin/Owner menerima booking dan dikirim manual melalui WhatsApp.
+- Keputusan implementasi: booking baru berstatus `menunggu_konfirmasi` menyimpan `kode_booking=null`. Penerimaan membuat kode acak unik dalam transaksi yang sama dengan jadwal dan status. Penolakan/alternatif tidak membuat kode. Kode yang sudah ada sebelum revisi dipertahankan.
+- Detail booking internal menampilkan kode setelah disetujui, tombol salin, dan tautan chat manual pelanggan. Tidak ada WhatsApp API atau pengiriman pesan otomatis.
+- Semua halaman pelanggan mendapat tombol WhatsApp mengambang yang memakai `WEVSNAP_WHATSAPP`. Nomor kosong/tidak valid tidak menghasilkan tautan palsu. Nomor resmi harus dikonfirmasi pengguna/mitra sebelum konfigurasi diaktifkan.
+- Dampak: migration baru membuat `booking.kode_booking` nullable dengan indeks unik tetap dipertahankan. Endpoint JSON pengajuan sukses memakai HTTP 201 dengan `pengajuan_tersimpan=true`, tanpa kode/ID pelanggan. Halaman sukses lama dipertahankan sebagai fallback form non-JavaScript.
+
+
+### 2026-12-02 — Asumsi implementasi backend Portal Tim (belum persetujuan mitra)
+- Permintaan pengguna: lanjutkan portal Owner, Admin, dan Editor.
+- Pemetaan teknis: pertahankan akun Laravel `users.name`/`email`, tambahkan `role`/`aktif`; login memakai email. Akun lama tidak aktif secara default.
+- Jadwal sementara dibatasi satu booking final per tanggal dengan unique constraint; kapasitas acara paralel masih perlu keputusan mitra. Jadwal final memakai `status_jadwal=terkonfirmasi`.
+- Tambahan data teknis: `persentase_progres` pada penugasan dan snapshot riwayat; status proyek/tugas/hasil mengikuti nilai kontrak yang ada. Waktu operasional WIB.
+- Owner mendapat semua fungsi Admin; Admin tidak dapat mengangkat akun menjadi Owner/Admin. Pengiriman hasil dicatat manual setelah Editor menyerahkan tautan.
+- Detail batasan, skema, route, dan verifikasi: `docs/TEAM_BACKEND.md`. Seluruh poin kapasitas/status operasional tetap perlu review tim/mitra sebelum produksi.
+
+
 ```md
 ### YYYY-MM-DD — Judul keputusan
 - Masalah: ...

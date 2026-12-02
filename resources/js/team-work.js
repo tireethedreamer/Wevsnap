@@ -48,7 +48,7 @@ export function workUpdate(config = {}) {
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 20000);
             try {
-                const response = await fetch(config.endpoint, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { Accept: 'text/html, application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal });
+                const response = await fetch(config.endpoint, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { Accept: 'application/json, text/html', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal });
                 // Pending server-rendered receipt contract. A field, percentage,
                 // log, role, or link is never persisted or added optimistically.
                 if (response.ok && response.headers.get('content-type')?.includes('text/html')) {

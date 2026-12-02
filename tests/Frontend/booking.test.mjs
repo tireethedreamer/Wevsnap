@@ -16,6 +16,33 @@ test('required fields, invalid number, past/blocked/impossible dates and inactiv
     assert.equal(form.validate({ ...valid, nomor_whatsapp: '0812 3456 7890' }), true);
 });
 
+test('only persisted 201 confirmation opens success and repeat sends are blocked', async () => {
+    const originalFetch = globalThis.fetch, OriginalFormData = globalThis.FormData;
+    globalThis.FormData = class {};
+    let sends = 0;
+    try {
+        const form = bookingForm(config);
+        form.$refs = { form: { action: '/booking' } };
+        form.formValues = () => valid;
+        globalThis.fetch = async () => { sends++; return new Response(JSON.stringify({ pengajuan_tersimpan: true }), { status: 201, headers: { 'Content-Type': 'application/json' } }); };
+        await form.send();
+        assert.equal(form.submitted, true);
+        assert.equal(form.dialogKind, 'success');
+        assert.equal(form.dialogTitle, 'Permintaan berhasil dikirim');
+        assert.equal(form.dialogMessage.includes('WVS-'), false);
+        await form.send();
+        assert.equal(sends, 1);
+        for (const [status, data] of [[200, { pengajuan_tersimpan: true }], [201, {}], [500, {}]]) {
+            const pending = bookingForm(config);
+            pending.$refs = { form: { action: '/booking' } }; pending.formValues = () => valid;
+            globalThis.fetch = async () => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+            await pending.send();
+            assert.equal(pending.submitted, false);
+            assert.equal(pending.dialogKind, 'error');
+        }
+    } finally { globalThis.fetch = originalFetch; globalThis.FormData = OriginalFormData; }
+});
+
 test('name and event accept 100 characters and reject 101 before sending', () => {
     const form = bookingForm(config);
     for (const field of ['nama', 'jenis_acara']) {
