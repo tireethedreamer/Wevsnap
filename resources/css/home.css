@@ -1,0 +1,124 @@
+@theme {
+    --color-instagram: #b3293d;
+    --color-gallery-caption: #fbf8f4;
+    --color-gallery-number: #a47770;
+    --color-gallery-ink: #4e1c27;
+    --color-package-head: #571422;
+    --color-package-mobile-head: #f8efeb;
+    --color-package-line: #e9dad1;
+    --color-package-emerald: #2d825f;
+    --color-package-sapphire: #4f84af;
+    --color-package-diamond: #82619a;
+    --color-gem-emerald: #e5f3ea;
+    --color-gem-sapphire: #e8f0fa;
+    --color-gem-diamond: #e8f3fa;
+    --color-package-circle-one: #732f3b;
+    --color-package-circle-two: #7b3441;
+    --color-stories-surface: #fcf9f5;
+    --color-stories-border: #e9d9d2;
+    --color-stories-heading: #481321;
+    --color-stories-quote: #a88882;
+    --color-stories-ink: #4c3438;
+    --color-stories-author: #986d6b;
+    --color-appointment-line: #c3a5a0;
+}
+
+@layer components {
+    .home-sections { display: grid; gap: 30px; grid-template-areas: 'hero' 'booking' 'gallery' 'packages' 'appointment' 'testimonials'; }
+    .home-sections > * { min-width: 0; }
+    .home-hero { grid-area: hero; }
+    .home-sections > .home-booking { grid-area: booking; margin-top: 0; }
+    .home-gallery { grid-area: gallery; }
+    .home-packages { grid-area: packages; }
+    .home-appointment { grid-area: appointment; }
+    .home-testimonials { grid-area: testimonials; }
+    .home-section-heading { @apply px-0.5 text-[21px] leading-[29px] font-bold text-steps-mobile-title; }
+    .home-section-intro { @apply mt-1 px-0.5 text-xs leading-[25px] text-steps-mobile-description; }
+    .home-scroll { @apply relative max-w-full overflow-x-auto overscroll-x-contain pb-3; scrollbar-width: thin; scrollbar-color: var(--color-booking) var(--color-cream); }
+    .home-scroll:focus-visible { outline-offset: 2px; }
+    .home-scroll-track { @apply flex w-max min-w-full gap-3; }
+    .gallery-scroll { @apply mt-[21px]; }
+    .gallery-card { @apply w-[206px] shrink-0 overflow-hidden rounded-[10px] border border-menu-line bg-white; }
+    .gallery-media { @apply relative h-[212px] overflow-hidden bg-menu-surface; }
+    .gallery-image { @apply h-full w-full object-cover; }
+    .gallery-caption { @apply flex min-h-[50px] items-center gap-3 px-3 py-2 text-[13px] font-bold text-mobile-brand; }
+    .gallery-number { @apply hidden; }
+    .instagram-button { @apply mt-[18px] flex min-h-[49px] w-full items-center justify-center gap-3 rounded-[9px] bg-instagram px-4 text-sm font-bold text-white no-underline hover:bg-booking; }
+    .package-grid { @apply mt-[11px] grid min-w-0 gap-[15px]; }
+    .package-card { @apply flex min-w-0 flex-col overflow-hidden rounded-xl border border-menu-line bg-white; --package-accent: var(--color-brand); --gem-surface: var(--color-cream); }
+    .package-sapphire { --package-accent: var(--color-package-sapphire); --gem-surface: var(--color-gem-sapphire); }
+    .package-emerald { --package-accent: var(--color-package-emerald); --gem-surface: var(--color-gem-emerald); }
+    .package-diamond { --package-accent: var(--color-package-diamond); --gem-surface: var(--color-gem-diamond); }
+    .package-header { @apply relative min-h-[99px] bg-package-mobile-head px-[18px] py-[10px]; }
+    .package-brand { @apply text-[10px] leading-5 font-bold text-mobile-brand; }
+    .package-name { @apply mt-1 break-words text-xl leading-[35px] font-bold text-steps-mobile-title; }
+    .package-price, .package-gem { @apply hidden; }
+    .package-body { @apply flex flex-1 flex-col px-[17px] pt-[14px] pb-[13px]; }
+    .package-mobile-price { @apply text-xl leading-[30px] font-bold text-mobile-brand; }
+    .package-demo { @apply mb-2 text-xs leading-5 font-bold text-booking; }
+    .package-duration { @apply mt-3 text-xs leading-[22px]; }
+    .package-description { @apply mt-1 mb-4 whitespace-pre-line break-words text-xs leading-[22px]; }
+    .package-detail { @apply mt-auto flex min-h-10 items-center gap-2 rounded-[9px] bg-mobile-brand px-[13px] py-2 text-[13px] font-bold text-white no-underline hover:bg-brand; }
+    .package-empty { @apply mt-5 rounded-xl border border-menu-line bg-cream p-6 text-sm leading-6 text-brand; }
+    .home-appointment { @apply min-w-0; }
+    .appointment-eyebrow, .appointment-heading, .appointment-description, .appointment-progress, .appointment-note { @apply hidden; }
+    .appointment-booking { @apply flex min-h-12 items-center justify-center gap-2 rounded-[9px] bg-mobile-brand px-3 text-[14px] font-bold text-white no-underline hover:bg-brand; }
+    .testimonials-eyebrow { @apply px-0.5 text-[10px] leading-[22px] font-bold text-mobile-brand; }
+    .testimonials-heading { @apply mt-1 px-0.5 text-[21px] leading-[31px] font-bold text-steps-mobile-title; }
+    .testimonials-scroll { @apply mt-[14px]; }
+    .testimonial-card { @apply w-[284px] shrink-0 rounded-xl border border-menu-line bg-white px-[15px] py-3; }
+    .testimonial-card figure { @apply flex h-full min-h-[210px] flex-col; }
+    .testimonial-quote-mark { @apply text-[34px] leading-[34px] font-bold text-mobile-brand; }
+    .testimonial-label { @apply mb-2 text-[10px] leading-4 font-bold text-booking; }
+    .testimonial-card blockquote { @apply mb-4 text-[13px] leading-5 text-steps-mobile-title; }
+    .testimonial-card figcaption { @apply mt-auto border-t border-menu-line pt-3 text-xs leading-[18px] font-bold text-mobile-brand; }
+}
+
+@media (min-width: 64rem) {
+    .home-sections { gap: 60px; grid-template-areas: 'hero' 'gallery' 'packages' 'booking' 'appointment' 'testimonials'; }
+    .home-sections > .home-booking { margin-top: 0; }
+    .home-section-heading { @apply text-[31px] leading-[40px] text-ink; }
+    .home-gallery .home-section-heading { @apply text-[35px] leading-[46px]; }
+    .home-section-intro { @apply text-[13px] leading-[26px] text-muted; }
+    .home-gallery .home-section-intro { @apply text-[17px]; }
+    .gallery-scroll { @apply mt-8; }
+    .gallery-scroll .home-scroll-track { @apply gap-5; }
+    .gallery-card { @apply w-[262px] border-0; }
+    .gallery-media { @apply h-[420px] rounded-[10px]; }
+    .gallery-caption { @apply min-h-[74px] items-start gap-4 bg-gallery-caption px-4 pt-[13px] text-base text-gallery-ink; }
+    .gallery-number { @apply block pt-0.5 text-xs text-gallery-number; }
+    .instagram-button { @apply mx-auto mt-5 min-h-14 max-w-[422px] text-[17px]; }
+    .package-grid { @apply mt-5 grid-cols-3 gap-6; }
+    .package-card { @apply min-h-[488px] rounded-2xl border-package-line; border-left: 6px solid var(--package-accent); }
+    .package-header { @apply min-h-[171px] overflow-hidden rounded-[14px] bg-package-head px-[14px] pt-9 pb-4; }
+    .package-header::before, .package-header::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+    .package-header::before { width: 245px; height: 245px; right: -100px; top: -65px; background: var(--color-package-circle-one); opacity: .7; }
+    .package-header::after { width: 175px; height: 175px; right: -75px; top: 71px; background: var(--color-package-circle-two); opacity: .42; }
+    .package-brand, .package-mobile-price { @apply hidden; }
+    .package-name { @apply relative z-10 mt-0 pr-12 text-[clamp(22px,2.43vw,35px)] leading-tight text-white; }
+    .package-price { @apply relative z-10 mt-[21px] block text-[clamp(18px,1.88vw,27px)] leading-[1.3] font-bold text-white; }
+    .package-gem { @apply absolute top-[46px] right-[14px] z-10 flex size-[43px] items-center justify-center rounded-xl; background: var(--gem-surface); }
+    .package-gem img { width: 30px; height: 30px; }
+    .package-body { @apply px-[14px] pt-5 pb-4; }
+    .package-duration { @apply mt-0 border-t border-line pt-4 text-[13px] leading-6; }
+    .package-description { @apply mt-4 text-[13px] leading-7; }
+    .package-detail { @apply min-h-12 px-5 text-sm; }
+    .home-appointment { @apply rounded-[18px] bg-brand px-[clamp(32px,5vw,73px)] py-[30px] text-white; }
+    .appointment-eyebrow { @apply block text-xs leading-4 font-bold text-cream; }
+    .appointment-heading { @apply mt-[22px] block text-[40px] leading-[52px] font-bold; }
+    .appointment-description { @apply mt-[7px] block text-lg leading-[26px] text-cream; }
+    .appointment-actions { @apply mt-[37px] flex flex-wrap items-center gap-[17px]; }
+    .appointment-booking { @apply min-h-[55px] w-[277px] justify-start rounded-[11px] bg-white px-[30px] text-base font-semibold text-brand hover:bg-cream; }
+    .appointment-progress { @apply flex min-h-[55px] w-[306px] items-center rounded-[11px] border border-appointment-line bg-booking px-[23px] text-[15px] font-semibold text-white no-underline hover:bg-footer-link; }
+    .appointment-note { @apply ml-6 block flex-1 text-[13px] leading-5 text-cream; }
+    .home-testimonials { @apply bg-stories-surface px-1.5 pt-6 pb-4; }
+    .testimonials-eyebrow { @apply text-[13px] text-stories-author; }
+    .testimonials-heading { @apply mt-2 font-display text-[45px] leading-[54px] font-semibold text-stories-heading; }
+    .testimonials-scroll { @apply mt-6; }
+    .testimonials-scroll .home-scroll-track { @apply gap-6; }
+    .testimonial-card { @apply w-[394px] rounded-2xl border-stories-border px-[23px] pt-[10px] pb-6; }
+    .testimonial-card figure { @apply min-h-[229px]; }
+    .testimonial-quote-mark { @apply font-display text-[56px] leading-[60px] font-semibold text-stories-quote; }
+    .testimonial-card blockquote { @apply text-[17px] leading-[25px] text-stories-ink; }
+    .testimonial-card figcaption { @apply border-0 pt-4 text-[13px] leading-5 text-stories-author; }
+}
