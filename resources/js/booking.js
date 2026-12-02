@@ -81,7 +81,7 @@ export function bookingForm(config = {}) {
         validate(values) {
             const errors = {};
             const text = (name) => String(values[name] || '').trim();
-            for (const [name, label, max] of [['nama', 'Nama lengkap', 255], ['jenis_acara', 'Jenis acara', 255], ['lokasi', 'Lokasi acara', 255]]) {
+            for (const [name, label, max] of [['nama', 'Nama lengkap', 100], ['jenis_acara', 'Jenis acara', 100], ['lokasi', 'Lokasi acara', 255]]) {
                 if (!text(name)) errors[name] = `${label} wajib diisi.`;
                 else if (text(name).length > max) errors[name] = `${label} maksimal ${max} karakter.`;
             }

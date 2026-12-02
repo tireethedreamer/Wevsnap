@@ -54,6 +54,38 @@ class BookingSubmitTest extends TestCase
         $response->assertSessionHas('kode_booking', $booking->kode_booking);
     }
 
+    public function test_nama_dan_jenis_acara_100_karakter_tetap_tersimpan(): void
+    {
+        $paket = $this->paket();
+        $nama = str_repeat('A', 100);
+        $jenisAcara = str_repeat('B', 100);
+
+        $this->post('/booking', $this->dataValid($paket, [
+            'nama' => $nama,
+            'jenis_acara' => $jenisAcara,
+        ]))->assertRedirect(route('booking.terkirim'));
+
+        $this->assertDatabaseHas('klien', ['nama' => $nama]);
+        $this->assertDatabaseHas('booking', ['jenis_acara' => $jenisAcara]);
+    }
+
+    public function test_nama_dan_jenis_acara_melebihi_kolom_ditolak_tanpa_menyimpan_data(): void
+    {
+        $paket = $this->paket();
+
+        foreach (['nama', 'jenis_acara'] as $field) {
+            $data = $this->dataValid($paket, [$field => str_repeat('A', 101)]);
+
+            $this->post('/booking', $data)->assertSessionHasErrors($field);
+            $this->postJson('/booking', $data)
+                ->assertStatus(422)
+                ->assertJsonValidationErrors($field);
+        }
+
+        $this->assertDatabaseCount('klien', 0);
+        $this->assertDatabaseCount('booking', 0);
+    }
+
     public function test_dua_pengajuan_menghasilkan_dua_kode_berbeda(): void
     {
         $paket = $this->paket();

@@ -25,9 +25,9 @@
             <div class="booking-panel">
                 <h2>Informasi calon pelanggan</h2>
                 <div class="booking-fields">
-                    <x-pelanggan.booking.field :errors="$errors" name="nama" label="Nama lengkap" placeholder="Masukkan nama pelanggan" autocomplete="name" />
+                    <x-pelanggan.booking.field :errors="$errors" name="nama" label="Nama lengkap" placeholder="Masukkan nama pelanggan" autocomplete="name" maxlength="100" />
                     <x-pelanggan.booking.field :errors="$errors" name="nomor_whatsapp" label="Nomor WhatsApp" placeholder="Masukkan nomor WhatsApp" type="tel" maxlength="25" autocomplete="tel" inputmode="tel" />
-                    <x-pelanggan.booking.field :errors="$errors" name="jenis_acara" label="Jenis acara" placeholder="Masukkan jenis acara" />
+                    <x-pelanggan.booking.field :errors="$errors" name="jenis_acara" label="Jenis acara" placeholder="Masukkan jenis acara" maxlength="100" />
                     <x-pelanggan.booking.calendar :errors="$errors" :availability-known="isset($tanggalTidakTersedia)" />
                     <x-pelanggan.booking.field :errors="$errors" name="lokasi" label="Lokasi acara" placeholder="Masukkan lokasi acara" />
                     <x-pelanggan.booking.field :errors="$errors" name="catatan" label="Catatan" placeholder="Tambahkan informasi acara jika diperlukan" type="textarea" :required="false" maxlength="2000" />

@@ -22,9 +22,9 @@ class StoreBookingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:255'],
+            'nama' => ['required', 'string', 'max:100'],
             'nomor_whatsapp' => ['required', 'string', 'regex:/^628\d{8,11}$/'],
-            'jenis_acara' => ['required', 'string', 'max:255'],
+            'jenis_acara' => ['required', 'string', 'max:100'],
             'paket_layanan_id' => [
                 'required',
                 'integer',

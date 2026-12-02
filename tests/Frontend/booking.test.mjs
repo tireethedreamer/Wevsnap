@@ -16,6 +16,17 @@ test('required fields, invalid number, past/blocked/impossible dates and inactiv
     assert.equal(form.validate({ ...valid, nomor_whatsapp: '0812 3456 7890' }), true);
 });
 
+test('name and event accept 100 characters and reject 101 before sending', () => {
+    const form = bookingForm(config);
+    for (const field of ['nama', 'jenis_acara']) {
+        assert.equal(form.validate({ ...valid, [field]: 'a'.repeat(100) }), true);
+        assert.equal(form.validate({ ...valid, [field]: 'a'.repeat(101) }), false);
+        assert.match(form.errors[field], /maksimal 100 karakter/);
+    }
+    assert.equal(form.validate({ ...valid, lokasi: 'a'.repeat(255) }), true);
+    assert.equal(form.validate({ ...valid, lokasi: 'a'.repeat(256) }), false);
+});
+
 test('availability has no production fixture; leap-year and month/year navigation stay correct', () => {
     const form = bookingForm({ today: '2028-02-01' });
     assert.equal(form.availabilityKnown, false);
