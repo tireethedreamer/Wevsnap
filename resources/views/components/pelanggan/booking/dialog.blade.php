@@ -6,6 +6,7 @@
         <div class="booking-actions">
             <button type="button" class="booking-secondary" @click="$refs.dialog.close()" :disabled="submitting" x-text="dialogKind === 'confirm' ? 'Periksa Kembali' : 'Tutup'" autofocus></button>
             <button type="button" class="booking-primary" x-show="dialogKind === 'confirm'" @click="send()" :disabled="submitting" x-text="submitting ? 'Mengirim…' : 'Kirim Permintaan'"></button>
+            <a href="{{ route('beranda') }}" class="booking-primary" x-cloak x-show="dialogKind === 'success'">Kembali ke Beranda</a>
         </div>
     </div>
 </dialog>

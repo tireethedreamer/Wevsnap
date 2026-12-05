@@ -8,6 +8,7 @@
 @endphp
 @section('title', 'Manajemen Kru — Wevsnap')
 @section('content')
+<a class="team-primary" href="{{ route('tim.crew.create') }}">Tambah anggota tim →</a>
 <section class="work-page" x-data="workDirectory(@js(['entries' => $entries]))"><h1>Manajemen Kru</h1><p class="team-dashboard-intro">Profil anggota tim, proyek yang ditangani, dan koordinasi kru.</p>
     <div class="work-toolbar"><div><label class="sr-only" for="work-crew-search">Cari anggota</label><input id="work-crew-search" type="search" x-model="query" placeholder="Cari anggota tim"></div><div><label class="sr-only" for="work-crew-filter">Filter peran</label><select id="work-crew-filter" x-model="filter"><option value="">Semua Peran</option>@foreach ($work['roles'] as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></div></div>
     <h2 class="work-section-title">Anggota Tim Wevsnap</h2><div class="work-crew-grid">

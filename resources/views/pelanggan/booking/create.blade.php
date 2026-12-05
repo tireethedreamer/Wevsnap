@@ -12,7 +12,6 @@
         'unavailableDates' => isset($tanggalTidakTersedia) ? array_values(collect($tanggalTidakTersedia)->all()) : null,
         'packageIds' => $visiblePackages->pluck('id')->map(fn ($id) => (string) $id)->values()->all(),
         'errors' => collect($errors->messages())->map(fn ($messages) => $messages[0])->all(),
-        'successUrl' => route('booking.terkirim'),
     ];
 @endphp
 <div class="booking-page">
@@ -53,11 +52,11 @@
                     <p id="paket_layanan_id-error" class="booking-error" aria-live="polite" x-text="errors.paket_layanan_id || ''">@error('paket_layanan_id'){{ $message }}@enderror</p>
                 </fieldset>
                 <p class="booking-help">Pilih salah satu paket. Harga dan ketersediaan jadwal akan dikonfirmasi oleh Admin.</p>
-                <noscript><p class="booking-help">Kalender interaktif dan dialog memerlukan JavaScript. Form tetap dikirim ke server; layanan pengiriman saat ini belum tersedia.</p></noscript>
+                <noscript><p class="booking-help">Kalender interaktif dan dialog memerlukan JavaScript. Form tetap dapat dikirim ke server dan akan menampilkan konfirmasi pengajuan.</p></noscript>
             </div>
             <div class="booking-actions booking-main-actions">
                 <a href="{{ route('paket.index') }}" class="booking-secondary">Batal</a>
-                <button type="submit" class="booking-primary" @disabled($visiblePackages->isEmpty()) :disabled="submitting || packageIds.length === 0" x-text="submitting ? 'Mengirim…' : 'Kirim Permintaan'">Kirim Permintaan</button>
+                <button type="submit" class="booking-primary" @disabled($visiblePackages->isEmpty()) :disabled="submitting || submitted || packageIds.length === 0" x-text="submitted ? 'Permintaan Terkirim' : (submitting ? 'Mengirim…' : 'Kirim Permintaan')">Kirim Permintaan</button>
             </div>
         </form>
         <x-pelanggan.booking.dialog />

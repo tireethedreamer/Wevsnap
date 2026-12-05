@@ -38,6 +38,8 @@
             <main id="konten-tim" tabindex="-1" class="team-content">
                 <a href="{{ $teamBackUrl ?? route('beranda') }}" class="team-back"><img src="{{ asset('images/wevsnap/team/back.svg') }}" alt="">Kembali</a>
                 <p x-cloak x-show="notice" x-text="notice" class="team-notice" role="status"></p>
+                @if (session('status'))<p class="team-notice" role="status">{{ session('status') }}</p>@endif
+                @if (isset($errors) && $errors->any())<div class="team-notice" role="alert"><p>Periksa kembali isian berikut:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
                 @yield('content')
             </main>
         </div>

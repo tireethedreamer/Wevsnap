@@ -1,5 +1,7 @@
 # Kesiapan Integrasi Wevsnap — Prompt 10
 
+> Pembaruan 2 Desember 2026: dokumen ini adalah catatan audit historis 1 Desember, bukan inventaris backend terkini. Booking dan backend Portal Tim sudah ditambahkan; status dan hasil verifikasi terbaru ada di [TEAM_BACKEND.md](./TEAM_BACKEND.md). Cek progres publik tetap belum diimplementasikan.
+
 Tanggal audit: **1 Desember 2026**. Branch: `feature/ui-pelanggan`.
 
 **Kesimpulan:** antarmuka Prompt 01–09 dapat diperagakan dengan fixture terisolasi berlabel simulasi. Alur operasional booking → keputusan → proyek → progres → hasil **belum siap untuk demonstrasi end-to-end dengan data tersimpan**. Sistem **belum siap produksi**. MySQL tidak dapat dihubungi saat audit, dua endpoint publik masih HTTP 501, dan backend Portal Tim belum tersedia.

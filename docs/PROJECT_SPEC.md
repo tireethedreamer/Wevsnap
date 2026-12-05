@@ -61,8 +61,8 @@ Dalam implementasi model internal dapat memakai satu tabel `pengguna`/`users` da
 2. Klien mengisi nama, nomor WhatsApp, jenis acara, tanggal yang diinginkan, lokasi, catatan, dan paket terpilih.
 3. Sistem memvalidasi isian wajib dan paket masih aktif. Jika invalid, tampilkan field yang salah, jangan simpan booking.
 4. Sistem bisa menampilkan **indikasi ketersediaan awal** berdasar jadwal yang ada; **bukan konfirmasi otomatis**.
-5. Data valid disimpan sebagai `Booking` dengan status **Menunggu Konfirmasi**, `kodeBooking` unik, dan waktu pengajuan.
-6. Halaman sukses menunjukkan nomor booking dan cara mengecek status. Admin/Owner memproses permintaan di tahap berikutnya.
+5. Data valid disimpan sebagai `Booking` dengan status **Menunggu Konfirmasi**, waktu pengajuan, dan `kode_booking` masih kosong (revisi pengguna 2 Desember 2026).
+6. Popup sukses mengonfirmasi pengajuan tanpa menampilkan kode. Kode acak unik baru dibuat saat Admin/Owner menerima booking; Admin menyalin kode dari detail booking dan mengirimkannya manual melalui WhatsApp.
 
 ### Alur keputusan Admin/Owner
 

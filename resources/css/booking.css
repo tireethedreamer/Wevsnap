@@ -60,6 +60,14 @@
     .booking-receipt { @apply mx-auto my-12 grid max-w-[818px] gap-5 rounded-[14px] border border-line bg-white p-8 text-center; }
     .booking-receipt h1 { @apply text-2xl font-bold; }
 }
+.floating-whatsapp { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 56px; min-height: 56px; padding: 14px; border-radius: 999px; background: #128c4a; color: #fff; box-shadow: 0 4px 18px #0003; }
+.floating-whatsapp img { width: 28px; height: 28px; filter: brightness(0) invert(1); }
+.floating-whatsapp:focus-visible { outline: 3px solid var(--color-booking); outline-offset: 4px; }
+.floating-whatsapp:hover { background: #0e733c; }
+.floating-whatsapp-label { display: none; font-size: 14px; font-weight: 600; }
+.floating-whatsapp-unavailable { background: #786763; cursor: not-allowed; }
+@media (min-width: 48rem) { .floating-whatsapp-label { display: inline; } }
+
 @media (min-width: 48rem) {
     .booking-fields { @apply grid-cols-2 gap-y-6; }
     .booking-package-options { @apply grid-cols-3; }

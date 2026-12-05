@@ -9,6 +9,7 @@
 @section('title', 'Monitoring Proyek — Wevsnap')
 @section('content')
 <section class="ops-page" x-data="opsProjects(@js($projectConfig))"><h1>Monitoring Proyek</h1><p class="team-dashboard-intro">Daftar proyek, penanggung jawab, tenggat, dan progres pekerjaan.</p>
+    <a class="team-primary" href="{{ route('tim.projects.create') }}">Buat proyek dari booking →</a>
     <div class="ops-monitor-panel"><div class="ops-monitor-heading"><h2>Daftar proyek</h2><x-tim.operations.filter id="ops-project-filter" :include-project-statuses="true" /></div><p class="ops-muted">Urut berdasarkan deadline terdekat; tanggal yang belum tersedia diletakkan terakhir.</p>
         <div class="ops-project-cards" x-ref="cards">
             @foreach ($proyek ?? [] as $project)

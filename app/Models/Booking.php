@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\StatusBooking;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
@@ -29,6 +30,16 @@ class Booking extends Model
     public function klien(): BelongsTo
     {
         return $this->belongsTo(Klien::class, 'klien_id');
+    }
+
+    public function jadwal(): HasOne
+    {
+        return $this->hasOne(Jadwal::class, 'booking_id');
+    }
+
+    public function proyek(): HasOne
+    {
+        return $this->hasOne(Proyek::class, 'booking_id');
     }
 
     public function paket(): BelongsTo

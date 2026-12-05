@@ -1,6 +1,6 @@
 # WEVSNAP — Panduan Implementasi Kolaboratif
 
-> **Status:** Desain antarmuka pelanggan dan tim sudah tersedia di Figma; dokumen analisis/perancangan UML sudah dibuat; **coding belum dimulai** saat paket panduan ini disusun (26 November 2026). Jangan mengklaim fitur sudah berjalan sebelum diuji.
+> **Status implementasi (2 Desember 2026):** UI pelanggan dan penyimpanan pengajuan booking tersedia. Backend Portal Tim Owner/Admin/Editor sudah terhubung ke UI dan diuji pada branch `feature/team-portal`; lihat [`docs/TEAM_BACKEND.md`](./docs/TEAM_BACKEND.md) untuk fitur, akun demo, migration, hasil tes, dan asumsi yang perlu review. Cek progres publik belum diimplementasikan. Aplikasi belum dinyatakan siap produksi.
 
 ## Cara menggunakan paket ini
 
@@ -72,19 +72,14 @@ composer run dev
 
 ## Mencoba login portal tim (lokal)
 
-Login tim tersedia di `/tim/login`. Untuk membuat akun demo, isi `TEAM_DEMO_PASSWORD` di `.env` lokal dengan kata sandi pribadi minimal 12 karakter, lalu jalankan:
+Login tim tersedia di `/tim/login`. Ikuti instruksi [backend Portal Tim](./docs/TEAM_BACKEND.md) untuk migration dan membuat akun demo dengan kata sandi acak:
 
 ```bash
-php artisan migrate --seed
+php artisan migrate
+php artisan wevsnap:demo-team
 ```
 
-Gunakan salah satu email berikut dan kata sandi lokal yang tadi diatur:
-
-- `owner@wevsnap.test`
-- `admin@wevsnap.test`
-- `editor@wevsnap.test`
-
-Akun ini hanya untuk environment `local`/`testing`; jangan gunakan atau seed akun demo di production dan jangan commit `.env`. Booking berstatus Menunggu Konfirmasi muncul pada menu **Permintaan Booking** dan hitungan dashboard Admin/Owner. Fitur operasional lain seperti keputusan booking, proyek, dan penugasan belum terhubung.
+Kredensial disimpan lokal di `storage/app/private/team-demo-credentials.txt`; jangan dibagikan atau commit. Perintah ini hanya untuk environment local/testing.
 
 ## Isi folder
 

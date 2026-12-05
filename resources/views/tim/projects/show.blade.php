@@ -14,6 +14,36 @@
         </section>
         <x-tim.work.history :entries="$riwayatProgres ?? []" />
         <x-tim.work.history :entries="$catatanEditor ?? []" title="Catatan Editor" empty="Catatan Editor belum tersedia." />
+        @isset($projectModel)
+            <a href="{{ route('tim.projects.edit', $projectModel) }}" class="team-secondary">Ubah proyek & brief</a>
+            <section class="team-panel team-operation-form"><h2>Penugasan kru</h2>
+                @forelse ($assignments as $assignment)
+                    <article class="work-entry"><h3>{{ $assignment->nama_tugas }}</h3><p>{{ $assignment->pengguna->name }} · {{ $assignment->deadline->format('Y-m-d H:i') }} WIB</p><p>{{ $assignment->status_pekerjaan }} · {{ $assignment->persentase_progres }}%</p></article>
+                @empty<p class="team-empty">Belum ada penugasan.</p>@endforelse
+            </section>
+            @if ($projectModel->status_proyek !== 'selesai')
+                <form action="{{ route('tim.assignments.store', $projectModel) }}" method="POST" class="team-panel team-operation-form">
+                    @csrf
+                    <h2>Tambahkan penugasan</h2>
+                    <div class="work-field"><label for="assignment-editor">Videografer / Editor aktif</label><select id="assignment-editor" name="pengguna_id" required><option value="">Pilih anggota</option>@foreach ($editors as $editor)<option value="{{ $editor->id }}" @selected((string) old('pengguna_id') === (string) $editor->id)>{{ $editor->name }}</option>@endforeach</select></div>
+                    <x-tim.field name="nama_tugas" label="Nama tugas" maxlength="255" />
+                    <x-tim.field name="deskripsi" label="Deskripsi tugas" type="textarea" maxlength="5000" :required="false" />
+                    <x-tim.field name="deadline" label="Deadline (WIB)" type="datetime-local" />
+                    <x-tim.field name="checklist" label="Checklist (satu uraian per baris, maksimal 30)" type="textarea" maxlength="5000" :required="false" />
+                    <button class="team-primary" @disabled($editors->isEmpty())>Simpan penugasan</button>
+                </form>
+            @endif
+            <section class="team-panel team-operation-form"><h2>Hasil & pengiriman manual</h2>
+                @forelse ($hasilPekerjaan as $hasil)
+                    <article class="work-entry"><p>{{ $hasil->penugasan->nama_tugas }} · {{ $hasil->status_pengiriman === 'terkirim' ? 'Terkirim' : 'Siap dikirim' }}</p>
+                        <a href="{{ $hasil->tautan_hasil }}" class="team-secondary" target="_blank" rel="noopener noreferrer">Buka hasil eksternal ↗</a>
+                        @if ($hasil->status_pengiriman === 'siap_dikirim')
+                            <form action="{{ route('tim.results.deliver', $hasil) }}" method="POST">@csrf<label class="ops-manual-check"><input type="checkbox" name="konfirmasi_manual" value="1" required>Saya sudah memeriksa hasil dan mengirimkan tautannya kepada pelanggan secara manual.</label><button class="team-primary">Catat sebagai terkirim</button></form>
+                        @endif
+                    </article>
+                @empty<p class="team-empty">Belum ada tautan hasil dari Editor.</p>@endforelse
+            </section>
+        @endisset
     @else<p class="team-empty ops-empty" role="status">Detail proyek belum tersedia.</p>@endif
 </div>
 @endsection

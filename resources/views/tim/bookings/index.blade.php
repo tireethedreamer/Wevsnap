@@ -8,6 +8,7 @@
 @endphp
 @section('title', 'Booking Masuk — Wevsnap')
 @section('content')
+<a class="team-secondary" href="{{ route('tim.clients.index') }}">Kelola data pelanggan →</a>
 <div class="ops-page"><h1>Permintaan Booking Masuk</h1><p class="team-dashboard-intro">Pilih calon pelanggan untuk meninjau tanggal, jam, dan kebutuhan kru.</p><p class="ops-muted ops-space">Urutan FIFO · permintaan masuk terdahulu di atas</p>
     <div class="ops-booking-list">
         @forelse ($entries as $entry)

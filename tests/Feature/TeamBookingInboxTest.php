@@ -30,14 +30,14 @@ class TeamBookingInboxTest extends TestCase
         ])->assertRedirect(route('booking.terkirim'));
 
         $this->actingAs($admin)
-            ->get(route('tim.bookings.index'))
+            ->get('/tim/booking')
             ->assertOk()
             ->assertSee('Pelanggan Uji Inbox')
             ->assertSee('Menunggu Konfirmasi')
             ->assertSee('href="'.route('tim.bookings.index').'"', false)
             ->assertSee(route('tim.bookings.show', Booking::firstOrFail()), false);
 
-        $this->get(route('tim.dashboard'))
+        $this->get('/tim')
             ->assertOk()
             ->assertSee('data-stat="permintaan_baru"', false)
             ->assertSee('>1<', false);
@@ -50,7 +50,7 @@ class TeamBookingInboxTest extends TestCase
         $this->createBooking($paket, 'Booking Disetujui', StatusBooking::Disetujui);
 
         $this->actingAs(User::factory()->create(['role' => 'owner']))
-            ->get(route('tim.bookings.index'))
+            ->get('/tim/booking')
             ->assertOk()
             ->assertSee($pending->klien->nama)
             ->assertDontSee('Booking Disetujui');
@@ -65,7 +65,7 @@ class TeamBookingInboxTest extends TestCase
         );
 
         $this->actingAs(User::factory()->create(['role' => 'admin']))
-            ->get(route('tim.bookings.show', $booking))
+            ->get('/tim/booking/'.$booking->id)
             ->assertOk()
             ->assertViewIs('tim.bookings.show')
             ->assertSee('Pelanggan Detail')
@@ -76,11 +76,11 @@ class TeamBookingInboxTest extends TestCase
 
     public function test_guests_and_editor_cannot_access_the_admin_booking_inbox(): void
     {
-        $this->get(route('tim.bookings.index'))
-            ->assertRedirect(route('tim.login'));
+        $this->get('/tim/booking')
+            ->assertRedirect('/tim/login');
 
         $this->actingAs(User::factory()->create(['role' => 'editor']))
-            ->get(route('tim.bookings.index'))
+            ->get('/tim/booking')
             ->assertForbidden();
     }
 

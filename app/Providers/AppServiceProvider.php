@@ -2,11 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
+use App\Services\TeamViewData;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,10 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('team-login', function (Request $request): Limit {
-            $email = Str::lower((string) $request->input('email'));
-
-            return Limit::perMinute(5)->by(hash('sha256', $email).'|'.$request->ip());
+        View::composer(['layouts.tim', 'tim.*'], function ($view): void {
+            foreach (app(TeamViewData::class)->common() as $key => $value) {
+                if (! array_key_exists($key, $view->getData())) {
+                    $view->with($key, $value);
+                }
+            }
         });
     }
 }
