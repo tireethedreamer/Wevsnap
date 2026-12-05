@@ -20,10 +20,7 @@ class KodeBookingGenerator
         return $kode;
     }
 
-    /**
-     * Ubah input pelanggan (huruf kecil, spasi, tanpa strip, tanpa prefix) menjadi
-     * format baku, atau null jika bentuknya mustahil. Dipakai cek progres (Batch 3).
-     */
+    /** Normalisasi input pelanggan ke format baku, atau null jika tidak valid. */
     public function normalisasi(string $input): ?string
     {
         $panjang = $this->panjang();

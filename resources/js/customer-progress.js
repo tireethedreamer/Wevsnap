@@ -48,8 +48,7 @@ export function customerProgress(config = {}) {
                 } else if (!response.ok) this.showState('error', 'Pencarian gagal', 'Terjadi gangguan sistem. Silakan coba kembali nanti.');
                 else if (response.status === 204) this.showState('empty', 'Data belum tersedia', 'Server belum memberikan informasi booking dan progres.');
                 else if (response.headers.get('content-type')?.includes('text/html')) {
-                    // Future backend integration: render the existing Blade form with
-                    // an authorized $booking and optional public $tahapan. No JSON DTO assumed.
+                    // The server returns the existing Blade result only after code lookup.
                     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
                     const content = page.querySelector('[data-progress-response]');
                     if (content?.dataset.progressKind === 'found' && content.querySelector('[data-booking-summary]')) {

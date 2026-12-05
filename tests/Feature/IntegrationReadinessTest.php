@@ -22,15 +22,13 @@ class IntegrationReadinessTest extends TestCase
         $this->get(route('booking.terkirim'))->assertRedirect(route('booking.create'));
     }
 
-    public function test_booking_and_lookup_registered_posts_really_return_501_even_for_empty_input(): void
+    public function test_public_posts_validate_empty_input_without_database_access(): void
     {
-               // Booking sudah diimplementasikan: input kosong ditolak validasi (422).
         $this->postJson(route('booking.store'), [])->assertStatus(422);
         $this->post(route('booking.store'), [])->assertSessionHasErrors('nama');
 
-        // Cek progres baru dikerjakan di tahap berikutnya.
-        $this->postJson(route('cek-progres.cek'), [])->assertStatus(501);
-        $this->post(route('cek-progres.cek'), [])->assertStatus(501);
+        $this->postJson(route('cek-progres.cek'), [])->assertUnprocessable()->assertJsonValidationErrors('kode_booking');
+        $this->post(route('cek-progres.cek'), [])->assertSessionHasErrors('kode_booking');
     }
 
     public function test_http_methods_and_public_middleware_match_the_actual_contract(): void

@@ -60,6 +60,8 @@ class TeamViewData
 
         return array_merge($task->only(['id', 'pengguna_id', 'nama_tugas', 'deskripsi', 'status_pekerjaan', 'persentase_progres']), [
             'nama_proyek' => $task->proyek->nama_proyek, 'brief' => $task->proyek->brief,
+            'tahap_publik' => $task->tahap_publik?->value,
+            'tahap_label' => $task->tahap_publik?->label(),
             'deadline' => $task->deadline->format('Y-m-d H:i'), 'penanggung_jawab' => $task->pengguna->name,
             'lokasi' => $task->proyek->booking->lokasi, 'detail_params' => ['task' => $task->id],
         ]);

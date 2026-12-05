@@ -21,7 +21,7 @@
 | `Booking` | `booking` | `id`, `kode_booking`, `tanggal_pengajuan`, `jenis_acara`, `tanggal_diminta`, `tanggal_alternatif` nullable, `lokasi`, `catatan` nullable, `alasan_penolakan` nullable, `status_booking`, `klien_id`, `paket_layanan_id` | 1 booking → 0..1 jadwal, 0..1 proyek |
 | `Jadwal` | `jadwal` | `id`, `tanggal_final`, `waktu_mulai`, `waktu_selesai`, `lokasi`, `status_jadwal`, `booking_id` unique | Booking boleh belum memiliki jadwal final |
 | `Proyek` | `proyek` | `id`, `nama_proyek`, `brief`, `keluaran_video`, `status_proyek`, `catatan`, `booking_id` unique | Dibuat untuk booking disetujui |
-| `Penugasan` | `penugasan` | `id`, `nama_tugas`, `deskripsi`, `deadline`, `status_pekerjaan`, `proyek_id`, `pengguna_id` | 1 proyek → banyak tugas |
+| `Penugasan` | `penugasan` | `id`, `nama_tugas`, `deskripsi`, `deadline`, `status_pekerjaan`, `tahap_publik` nullable, `proyek_id`, `pengguna_id` | 1 proyek → banyak tugas; tahap publik mengelompokkan progres sesi foto/video atau editing |
 | `ChecklistPekerjaan` | `checklist_pekerjaan` | `id`, `uraian`, `selesai`, `penugasan_id` | 1 penugasan → banyak checklist |
 | `ProgresPekerjaan` | `progres_pekerjaan` | `id`, `waktu_pembaruan`, `status_baru`, `catatan`, `penugasan_id` | Riwayat pembaruan progres |
 | `HasilPekerjaan` | `hasil_pekerjaan` | `id`, `tautan_hasil`, `status_pengiriman`, `waktu_pencatatan`, `penugasan_id` | Tautan hasil eksternal, bukan file video besar |
@@ -73,6 +73,8 @@ Status **booking** di atas mengikuti skenario UML. Nilai status **proyek/penugas
 Migration `2026_12_03_000001` menambahkan `users.role` (default `editor`) dan `users.aktif` (default false). Kolom akun Laravel yang sudah ada `name`/`email` dipertahankan sebagai pemetaan nama/login; ini pengecualian teknis terhadap rancangan `nama`/`username`, bukan persetujuan mitra yang sudah final.
 
 Migration `2026_12_03_000002` membuat enam tabel domain tersisa: `jadwal`, `proyek`, `penugasan`, `checklist_pekerjaan`, `progres_pekerjaan`, `hasil_pekerjaan`, dengan PK/FK unsigned big integer dan restrict delete. Tanggal final sementara unique (satu acara per tanggal); jam mulai/selesai wajib diisi saat fiksasi. `status_jadwal` memakai `terkonfirmasi`. Progres numerik tersimpan sebagai unsigned tiny integer pada penugasan dan riwayat, tervalidasi 0–100. Lihat `docs/TEAM_BACKEND.md` untuk asumsi dan batasannya. Tidak ada migration lama yang diedit.
+
+Migration `2026_12_05_102949` menambahkan `penugasan.tahap_publik` nullable. Penugasan baru harus dipetakan Admin/Owner ke `sesi_foto_video` atau `editing`; data lama tanpa kategori tetap diringkas sebagai `Pengerjaan proyek`. Ini klasifikasi tampilan progres, bukan status pekerjaan baru, dan belum merupakan keputusan mitra.
 
 
 - Pastikan semua anggota mengikuti nama tabel baku di bagian 2 (`users` untuk akun internal, tabel domain singular) sebelum migration pertama.

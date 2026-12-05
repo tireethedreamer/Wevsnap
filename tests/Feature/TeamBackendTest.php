@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TahapProgresPublik;
 use App\Models\Booking;
 use App\Models\HasilPekerjaan;
 use App\Models\Jadwal;
@@ -151,12 +152,99 @@ class TeamBackendTest extends TestCase
         $project = $this->project();
         $editor = $this->user('editor');
         $this->actingAs($this->user());
-        $data = ['pengguna_id' => $editor->id, 'nama_tugas' => '[DEMO] Editing', 'deadline' => now('Asia/Jakarta')->addDays(8)->format('Y-m-d\TH:i'), 'checklist' => "Cek audio\nCek warna"];
+        $data = ['pengguna_id' => $editor->id, 'tahap_publik' => TahapProgresPublik::Editing->value, 'nama_tugas' => '[DEMO] Editing', 'deadline' => now('Asia/Jakarta')->addDays(8)->format('Y-m-d\TH:i'), 'checklist' => "Cek audio\nCek warna"];
         $this->post('/tim/proyek/'.$project->id.'/penugasan', $data)->assertRedirect();
         $this->assertDatabaseCount('checklist_pekerjaan', 2);
         $editor->update(['aktif' => false]);
         $this->postJson('/tim/proyek/'.$project->id.'/penugasan', $data)->assertUnprocessable();
         $this->assertDatabaseCount('penugasan', 1);
+    }
+
+    public function test_editor_updates_flow_through_public_booking_progress_and_manual_delivery(): void
+    {
+        $owner = $this->user('owner');
+        $booking = $this->booking();
+        $this->actingAs($owner)
+            ->post('/tim/booking/'.$booking->id.'/terima', $this->scheduleData())
+            ->assertOk();
+        $this->post('/tim/proyek', [
+            'booking_id' => $booking->id,
+            'nama_proyek' => '[DEMO] Proyek progres pelanggan',
+            'status_proyek' => 'berjalan',
+        ])->assertRedirect();
+        $project = Proyek::where('booking_id', $booking->id)->firstOrFail();
+        $this->get('/tim/proyek/'.$project->id)
+            ->assertOk()
+            ->assertSee('name="tahap_publik"', false)
+            ->assertSee('Sesi foto/video');
+        $editor = $this->user('editor');
+        $assignment = [
+            'pengguna_id' => $editor->id,
+            'nama_tugas' => '[DEMO] Sesi dokumentasi internal',
+            'deadline' => now('Asia/Jakarta')->addDays(8)->format('Y-m-d\TH:i'),
+            'checklist' => '',
+        ];
+
+        $this->postJson('/tim/proyek/'.$project->id.'/penugasan', $assignment + [
+            'tahap_publik' => 'tahap_tidak_valid',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('tahap_publik');
+
+        $this->post('/tim/proyek/'.$project->id.'/penugasan', $assignment + [
+            'tahap_publik' => TahapProgresPublik::SesiFotoVideo->value,
+        ])->assertRedirect();
+        $this->post('/tim/proyek/'.$project->id.'/penugasan', $assignment + [
+            'tahap_publik' => TahapProgresPublik::Editing->value,
+            'nama_tugas' => '[DEMO] Editing internal',
+        ])->assertRedirect();
+        $tasks = Penugasan::where('proyek_id', $project->id)->orderBy('id')->get();
+        $this->assertCount(2, $tasks);
+        $this->actingAs($editor)->get('/tim/tugas/'.$tasks[0]->id)
+            ->assertOk()
+            ->assertSee('Tahap progres pelanggan')
+            ->assertSee('Sesi foto/video');
+
+        $this->post('/tim/tugas/'.$tasks[0]->id.'/progres', [
+            'status_pekerjaan' => 'dikerjakan',
+            'persentase_progres' => 55,
+            'catatan' => 'PRIVATE_EDITOR_NOTE',
+        ])->assertOk();
+        $this->post(route('cek-progres.cek'), ['kode_booking' => $booking->refresh()->kode_booking])
+            ->assertOk()
+            ->assertSee('Sesi foto/video')
+            ->assertSee('Editing')
+            ->assertSee('Progres tahap: 55%.')
+            ->assertSee('Dikerjakan')
+            ->assertDontSee('[DEMO] Sesi dokumentasi internal')
+            ->assertDontSee('[DEMO] Editing internal')
+            ->assertDontSee($editor->name)
+            ->assertDontSee('PRIVATE_EDITOR_NOTE');
+
+        foreach ($tasks as $task) {
+            $this->post('/tim/tugas/'.$task->id.'/progres', [
+                'status_pekerjaan' => 'selesai',
+                'persentase_progres' => 100,
+            ])->assertOk();
+        }
+        $this->post('/tim/tugas/'.$tasks[1]->id.'/hasil', [
+            'tautan_hasil' => 'https://drive.google.test/private-demo-result',
+            'izin_diperiksa' => 1,
+        ])->assertOk();
+        $result = HasilPekerjaan::where('penugasan_id', $tasks[1]->id)->firstOrFail();
+        $this->actingAs($owner)->post('/tim/hasil/'.$result->id.'/terkirim', [
+            'konfirmasi_manual' => 1,
+        ])->assertRedirect();
+
+        $this->post(route('cek-progres.cek'), ['kode_booking' => $booking->kode_booking])
+            ->assertOk()
+            ->assertSee('Booking diterima')
+            ->assertSee('Sesi foto/video')
+            ->assertSee('Editing')
+            ->assertSee('Penyerahan hasil');
+        $this->assertSame(4, substr_count(
+            (string) $this->post(route('cek-progres.cek'), ['kode_booking' => $booking->kode_booking])->getContent(),
+            'customer-progress-stage-complete',
+        ));
     }
 
     public function test_editor_cannot_read_or_mutate_another_editors_assignment(): void

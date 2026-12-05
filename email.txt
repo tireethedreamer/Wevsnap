@@ -1,0 +1,5 @@
+owner@wevsnap.test
+admin@wevsnap.test
+editor@wevsnap.test
+
+sbci4u129812

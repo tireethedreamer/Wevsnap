@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TahapProgresPublik;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,11 +11,15 @@ class Penugasan extends Model
 {
     protected $table = 'penugasan';
 
-    protected $fillable = ['proyek_id', 'pengguna_id', 'nama_tugas', 'deskripsi', 'deadline', 'status_pekerjaan', 'persentase_progres'];
+    protected $fillable = ['proyek_id', 'pengguna_id', 'nama_tugas', 'deskripsi', 'deadline', 'status_pekerjaan', 'persentase_progres', 'tahap_publik'];
 
     protected function casts(): array
     {
-        return ['deadline' => 'datetime', 'persentase_progres' => 'integer'];
+        return [
+            'deadline' => 'datetime',
+            'persentase_progres' => 'integer',
+            'tahap_publik' => TahapProgresPublik::class,
+        ];
     }
 
     public function proyek(): BelongsTo

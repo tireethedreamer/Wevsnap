@@ -76,11 +76,10 @@ class CustomerProgressViewTest extends TestCase
         $this->assertStringContainsString('Status belum tersedia', $html);
     }
 
-    public function test_not_found_is_generic_and_current_post_returns_501(): void
+    public function test_not_found_state_is_generic(): void
     {
         $html = view('pelanggan.cek-progres.form', ['pencarianDilakukan' => true])->render();
         $this->assertStringContainsString('data-progress-kind="not-found"', $html);
         $this->assertStringContainsString('Kode booking tidak ditemukan atau belum dapat diverifikasi.', $html);
-        $this->post(route('cek-progres.cek'), ['kode_booking' => 'UI-SIMULASI'])->assertStatus(501);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TahapProgresPublik;
 use App\Models\Penugasan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -42,6 +43,7 @@ class TeamOperationRequest extends FormRequest
             ],
             'tim.assignments.store' => [
                 'pengguna_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'editor')->where('aktif', true)],
+                'tahap_publik' => ['required', Rule::enum(TahapProgresPublik::class)],
                 'nama_tugas' => ['required', 'string', 'max:255'],
                 'deskripsi' => ['nullable', 'string', 'max:5000'],
                 'deadline' => ['required', 'date_format:Y-m-d\TH:i', 'after_or_equal:'.now('Asia/Jakarta')->format('Y-m-d H:i')],

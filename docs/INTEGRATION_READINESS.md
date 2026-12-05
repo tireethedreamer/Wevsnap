@@ -1,6 +1,6 @@
 # Kesiapan Integrasi Wevsnap — Prompt 10
 
-> Pembaruan 2 Desember 2026: dokumen ini adalah catatan audit historis 1 Desember, bukan inventaris backend terkini. Booking dan backend Portal Tim sudah ditambahkan; status dan hasil verifikasi terbaru ada di [TEAM_BACKEND.md](./TEAM_BACKEND.md). Cek progres publik tetap belum diimplementasikan.
+> Pembaruan 5 Desember 2026: dokumen ini adalah catatan audit historis 1 Desember, bukan inventaris backend terkini. Booking, backend Portal Tim, dan lookup progres pelanggan sudah ditambahkan; status dan batasan terbaru ada di [TEAM_BACKEND.md](./TEAM_BACKEND.md).
 
 Tanggal audit: **1 Desember 2026**. Branch: `feature/ui-pelanggan`.
 
