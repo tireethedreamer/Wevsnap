@@ -16,5 +16,6 @@
         @yield('content')
     </main>
     <x-pelanggan.footer />
+    <x-pelanggan.floating-whatsapp />
 </body>
 </html>

@@ -20,15 +20,22 @@
         <div class="ops-dialog-content">
             <div class="ops-dialog-icon" x-show="confirmed || action === 'conflict' || action === 'reject' || error" :class="{ 'ops-dialog-success': confirmedStatus === 'disetujui' }"><img x-show="confirmedStatus !== 'disetujui'" src="{{ asset('images/wevsnap/team/operations/conflict.svg') }}" alt=""><img x-cloak x-show="confirmedStatus === 'disetujui'" src="{{ asset('images/wevsnap/team/operations/confirmed.svg') }}" alt=""></div>
             <h2 id="ops-dialog-title" x-text="title"></h2><p id="ops-dialog-message" role="status" x-text="message"></p>
+            <p x-cloak x-show="confirmedStatus === 'disetujui' && bookingCode">Kode booking: <strong x-text="bookingCode"></strong>. Buka detail terbaru untuk menyalin dan mengirimkannya secara manual.</p>
             <form x-ref="form" @submit.prevent="send()" :aria-busy="sending">
                 @csrf
-                <label class="ops-manual-check" x-show="action === 'accept' && !confirmed"><input type="checkbox" x-model="manualConfirmed" :disabled="sending">Saya sudah memeriksa jadwal/kru dan mengonfirmasi secara manual melalui WhatsApp.</label>
-                <div x-show="action === 'reject' && !confirmed"><label for="ops-reason">Alasan penolakan karena jadwal bentrok</label><textarea id="ops-reason" x-ref="reason" name="alasan_penolakan" maxlength="1000" rows="3" x-model="reason" :disabled="sending" :aria-invalid="Boolean(fieldError)" aria-describedby="ops-reason-error">{{ old('alasan_penolakan') }}</textarea></div>
+                @if (!empty($contract['accept_route']))
+                    <div class="work-field" x-show="action === 'accept' && !confirmed"><label for="decision-date">Tanggal final</label><input id="decision-date" name="tanggal_final" type="date" min="{{ now('Asia/Jakarta')->toDateString() }}" value="{{ old('tanggal_final', $booking['tanggal_tinjauan'] ?? $booking['tanggal_diminta'] ?? '') }}"></div>
+                    <div class="work-field" x-show="action === 'accept' && !confirmed"><label for="decision-start">Waktu mulai (WIB)</label><input id="decision-start" name="waktu_mulai" type="time" value="{{ old('waktu_mulai') }}"></div>
+                    <div class="work-field" x-show="action === 'accept' && !confirmed"><label for="decision-end">Waktu selesai (WIB)</label><input id="decision-end" name="waktu_selesai" type="time" value="{{ old('waktu_selesai') }}"></div>
+                @endif
+                <label class="ops-manual-check" x-show="action === 'accept' && !confirmed"><input name="konfirmasi_manual" value="1" type="checkbox" x-model="manualConfirmed" :disabled="sending">Saya sudah memeriksa jadwal/kru dan mengonfirmasi secara manual melalui WhatsApp.</label>
+                <div x-show="action === 'reject' && !confirmed"><label for="ops-reason">Alasan penolakan</label><textarea id="ops-reason" x-ref="reason" name="alasan_penolakan" maxlength="1000" rows="3" x-model="reason" :disabled="sending" :aria-invalid="Boolean(fieldError)" aria-describedby="ops-reason-error">{{ old('alasan_penolakan') }}</textarea></div>
                 <p id="ops-reason-error" class="team-field-error" aria-live="polite" x-text="fieldError">{{ $errors->first('alasan_penolakan') }}</p>
                 <button type="submit" class="team-primary" x-show="['accept', 'reject'].includes(action) && !confirmed" :disabled="sending" x-text="sending ? 'Mengirim…' : 'Kirim keputusan ke server'"></button>
             </form>
             @if ($calendarUrl)<a href="{{ $calendarUrl }}" class="team-primary" x-show="action === 'conflict'">Periksa Jadwal →</a>@endif
             <button type="button" class="team-secondary" @click="close()" :disabled="sending" autofocus>Tutup</button>
+            <button type="button" class="team-primary" x-cloak x-show="confirmed" @click="location.reload()">Lihat data terbaru →</button>
         </div>
     </dialog>
 </section>

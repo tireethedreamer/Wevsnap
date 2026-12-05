@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
         req.resume();
         if (postStatus === 303) { res.writeHead(303, { Location: '/booking/terkirim' }); res.end(); return; }
         res.writeHead(postStatus, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(postStatus === 422 ? { errors: { nomor_whatsapp: ['Nomor WhatsApp ditolak server pengujian.'] } } : { message: 'Belum diimplementasikan.' }));
+        res.end(JSON.stringify(postStatus === 201 ? { pengajuan_tersimpan: true } : postStatus === 422 ? { errors: { nomor_whatsapp: ['Nomor WhatsApp ditolak server pengujian.'] } } : { message: 'Belum diimplementasikan.' }));
         return;
     }
     const fixture = pathname === '/blocked' ? 'blocked' : pathname === '/empty' ? 'empty' : pathname === '/booking/terkirim' ? 'receipt' : 'default';
@@ -133,10 +133,13 @@ try {
     await until('document.querySelector("[name=tanggal_diminta]").value !== ""');
     console.log('PASS blocked dates, keyboard arrows/Enter and tooltip');
     await go('/empty'); assert.equal(await evaluate('document.querySelector("[type=submit]").disabled'), true);
-    postStatus = 303;
+    postStatus = 201;
     await go('/booking'); await fill(); await click('[type=submit]'); await click('.booking-dialog .booking-primary');
-    await until('location.pathname === "/booking/terkirim" && document.body?.textContent.includes("KODE-SIMULASI-UI")');
-    console.log('PASS empty state and simulated real-server redirect contract');
+    await until('document.querySelector("#booking-dialog-title").textContent === "Permintaan berhasil dikirim"');
+    assert.equal(await evaluate('location.pathname'), '/booking');
+    assert.equal(await evaluate('document.body.textContent.includes("WVS-")'), false);
+    assert.equal(await evaluate('document.querySelector(".booking-main-actions button").disabled'), true);
+    console.log('PASS empty state and success popup without a booking code or redirect');
     assert.deepEqual(browserErrors, [], 'No JavaScript exceptions');
     await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ viewports: [390,768,1024,1440], posts, browserErrors, result: 'passed', fixturesOnly: true }, null, 2));
     console.log('Browser checks passed. Screenshots:', output);

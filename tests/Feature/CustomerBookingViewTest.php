@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\PaketLayanan;
-use Illuminate\Support\ViewErrorBag;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
 
 class CustomerBookingViewTest extends TestCase
@@ -44,7 +44,7 @@ class CustomerBookingViewTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/value="901"\s+checked/', $html);
     }
 
-    public function test_empty_packages_disable_submission_and_success_requires_server_code(): void
+    public function test_empty_packages_disable_submission_and_success_uses_confirmation_without_a_code(): void
     {
         $html = view('pelanggan.booking.create')->render();
         $this->assertStringContainsString('Pengajuan booking belum dapat dikirim.', $html);
@@ -53,12 +53,13 @@ class CustomerBookingViewTest extends TestCase
         $this->assertStringContainsString('Konfirmasi booking belum tersedia', $html);
         $this->assertStringNotContainsString('Permintaanmu sudah terkirim', $html);
         session()->put('kode_booking', 'KODE-SIMULASI-UI');
-        $html = view('pelanggan.booking.terkirim')->render();
-        $this->assertStringContainsString('KODE-SIMULASI-UI', $html);
+        $html = view('pelanggan.booking.terkirim', ['pengajuanTerkirim' => true])->render();
+        $this->assertStringNotContainsString('KODE-SIMULASI-UI', $html);
+        $this->assertStringContainsString('Permintaan berhasil dikirim', $html);
         $this->assertStringContainsString('Menunggu Konfirmasi', $html);
     }
 
-       public function test_post_kosong_ditolak_validasi_dan_tidak_menulis_ke_database(): void
+    public function test_post_kosong_ditolak_validasi_dan_tidak_menulis_ke_database(): void
     {
         $this->post(route('booking.store'))->assertSessionHasErrors('nama');
     }

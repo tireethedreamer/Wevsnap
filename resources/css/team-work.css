@@ -61,6 +61,11 @@
 @media (min-width: 48rem) {
     .work-crew-grid { @apply grid-cols-2; }
 }
+.team-operation-form { @apply my-5 grid gap-4; }
+.team-form-grid { @apply grid gap-4 md:grid-cols-2; }
+.team-checklist-action { @apply flex flex-wrap items-center justify-between gap-3 border-b border-line py-3; }
+.team-operation-form .work-field input, .team-operation-form .work-field select, .team-operation-form .work-field textarea { @apply w-full min-w-0; }
+
 @media (min-width: 64rem) {
     .work-crew-grid { @apply grid-cols-3 gap-5; }
     .work-crew-card { @apply min-h-[350px] flex-col items-start px-5 pt-7 pb-5; }

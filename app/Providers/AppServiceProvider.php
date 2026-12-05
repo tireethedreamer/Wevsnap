@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\TeamViewData;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer(['layouts.tim', 'tim.*'], function ($view) {
+            foreach (app(TeamViewData::class)->common() as $key => $value) {
+                if (! array_key_exists($key, $view->getData())) {
+                    $view->with($key, $value);
+                }
+            }
+        });
     }
 }

@@ -1,22 +1,28 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\URL;
+
 // Test-only rendering: transient in-memory user, no accounts, DB queries or sessions persisted.
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 config(['session.driver' => 'array', 'cache.default' => 'array', 'app.url' => 'http://127.0.0.1:4180']);
-Illuminate\Support\Facades\URL::forceRootUrl('http://127.0.0.1:4180');
-$request = Illuminate\Http\Request::create('http://127.0.0.1:4180/');
+URL::forceRootUrl('http://127.0.0.1:4180');
+$request = Request::create('http://127.0.0.1:4180/');
 $request->setLaravelSession(app('session')->driver());
 $app->instance('request', $request);
 app('router')->post('/fixture-login', fn () => abort(501))->name('fixture.team.login');
 app('router')->get('/fixture-dashboard', fn () => abort(501))->name('fixture.team.dashboard');
 app('router')->getRoutes()->refreshNameLookups();
 $output = storage_path('app/team-ui');
-Illuminate\Support\Facades\File::ensureDirectoryExists($output);
+File::ensureDirectoryExists($output);
 $notice = '<p style="margin:0;padding:8px;text-align:center;background:#eee;font:12px sans-serif;grid-column:1/-1">SIMULASI UI — bukan akun, booking, statistik, atau proyek operasional.</p>';
 $render = function (string $name, string $view, array $data = []) use ($output, $notice) {
-    $html = view($view, $data)->render();
+    $html = view($view, $data + ['authContract' => [], 'teamRoutes' => [], 'operationRoutes' => [], 'workRoutes' => []])->render();
     file_put_contents($output.'/'.$name.'.html', preg_replace('/(<body[^>]*>)/', '$1'.$notice, $html, 1));
 };
 $render('login', 'tim.login');
@@ -33,7 +39,7 @@ $metricValues = [
     'editor' => ['tugas_aktif' => 1, 'hari_h_terdekat' => 1, 'menunggu_revisi' => 0, 'perlu_upload' => 1],
 ];
 foreach (['owner', 'admin', 'editor'] as $role) {
-    auth()->setUser((new App\Models\User)->forceFill(['id' => 991, 'name' => ucfirst($role).' simulasi UI', 'role' => $role]));
+    auth()->setUser((new User)->forceFill(['id' => 991, 'name' => ucfirst($role).' simulasi UI', 'role' => $role]));
     $render($role.'-empty', 'tim.dashboard.'.$role);
     $proyek = $role === 'editor' ? [$projects[1] + ['persentase_progres' => 70]] : $projects;
     if ($role === 'admin') {

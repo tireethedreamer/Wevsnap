@@ -14,7 +14,7 @@ export function bookingForm(config = {}) {
         unavailable: Array.isArray(config.unavailableDates) ? config.unavailableDates : [],
         availabilityKnown: Array.isArray(config.unavailableDates),
         packageIds: (config.packageIds || []).map(String),
-        errors: config.errors || {}, calendarOpen: false, submitting: false,
+        errors: config.errors || {}, calendarOpen: false, submitting: false, submitted: false,
         dialogTitle: '', dialogMessage: '', dialogKind: 'confirm',
 
         init() { this.$refs.form.noValidate = true; },
@@ -102,13 +102,13 @@ export function bookingForm(config = {}) {
             this.$refs.dialog.showModal();
         },
         review() {
-            if (this.submitting) return;
+            if (this.submitting || this.submitted) return;
             if (!this.validate(this.formValues())) { this.focusError(); return; }
             this.calendarOpen = false;
             this.openDialog('confirm', 'Kirim permintaan booking?', 'Jadwal dan harga akan dikonfirmasi oleh Admin melalui WhatsApp. Pengajuan belum berarti booking disetujui.');
         },
         async send() {
-            if (this.submitting) return;
+            if (this.submitting || this.submitted) return;
             if (!this.validate(this.formValues())) { this.$refs.dialog.close(); this.focusError(); return; }
             this.submitting = true;
             const controller = new AbortController();
@@ -118,10 +118,14 @@ export function bookingForm(config = {}) {
                     method: 'POST', body: new FormData(this.$refs.form), credentials: 'same-origin',
                     headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal,
                 });
-                // Existing backend success contract: redirect to booking.terkirim,
-                // whose view only displays the code from the server session.
-                if (response.ok && response.redirected && new URL(response.url).origin === location.origin && new URL(response.url).pathname === new URL(config.successUrl, location.origin).pathname) {
-                    location.assign(response.url); return;
+                if (response.status === 201 && !response.redirected && response.headers.get('content-type')?.includes('application/json')) {
+                    const result = await response.json();
+                    if (result.pengajuan_tersimpan === true) {
+                        this.submitted = true;
+                        this.dialogKind = 'success'; this.dialogTitle = 'Permintaan berhasil dikirim';
+                        this.dialogMessage = 'Pengajuanmu sudah diterima dan menunggu konfirmasi. Admin Wevsnap akan menghubungimu melalui WhatsApp.';
+                        return;
+                    }
                 }
                 if (response.status === 422) {
                     const result = await response.json();

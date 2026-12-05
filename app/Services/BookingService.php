@@ -6,13 +6,10 @@ use App\Enums\StatusBooking;
 use App\Models\Booking;
 use App\Models\Klien;
 use App\Models\PaketLayanan;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class BookingService
 {
-    public function __construct(private KodeBookingGenerator $generator) {}
-
     /**
      * Simpan klien + booking dalam satu transaksi. Status awal SELALU
      * menunggu_konfirmasi; tidak ada persetujuan otomatis.
@@ -21,16 +18,7 @@ class BookingService
      */
     public function ajukan(array $data): Booking
     {
-        for ($percobaan = 1; ; $percobaan++) {
-            try {
-                return DB::transaction(fn () => $this->simpan($data));
-            } catch (UniqueConstraintViolationException $e) {
-                // Tabrakan kode booking yang sangat langka: coba kode baru.
-                if ($percobaan >= 3) {
-                    throw $e;
-                }
-            }
-        }
+        return DB::transaction(fn () => $this->simpan($data));
     }
 
     private function simpan(array $data): Booking
@@ -45,7 +33,7 @@ class BookingService
         ]);
 
         return Booking::create([
-            'kode_booking' => $this->generator->buat(),
+            'kode_booking' => null,
             'klien_id' => $klien->id,
             'paket_layanan_id' => $paket->id,
             'tanggal_pengajuan' => now(),

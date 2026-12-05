@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\PaketLayanan;
 use App\Services\BookingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,32 +20,25 @@ class BookingController extends Controller
         return view('pelanggan.booking.create', compact('pakets', 'paketTerpilih'));
     }
 
-    public function store(StoreBookingRequest $request, BookingService $bookingService): RedirectResponse
+    public function store(StoreBookingRequest $request, BookingService $bookingService): JsonResponse|RedirectResponse
     {
-        $booking = $bookingService->ajukan($request->validated());
+        $bookingService->ajukan($request->validated());
 
-        session()->put('kode_booking', $booking->kode_booking);
+        $request->session()->forget('kode_booking');
+        if ($request->expectsJson()) {
+            return response()->json(['pengajuan_tersimpan' => true], 201);
+        }
+        $request->session()->flash('booking_submitted', true);
 
         return redirect()->route('booking.terkirim');
     }
 
     public function terkirim(Request $request): View|RedirectResponse
     {
-        $kode = $request->session()->get('kode_booking');
-
-        if (! $kode) {
+        if (! $request->session()->pull('booking_submitted')) {
             return redirect()->route('booking.create');
         }
 
-        // fetch() pada form mengikuti redirect dan membuka halaman ini lebih dulu.
-        // Untuk request AJAX, kode hanya "diintip" supaya navigasi sungguhan
-        // sesudahnya masih bisa menampilkan kode. Pada request biasa, kode
-        // ditampilkan sekali lalu dihapus dari session.
-        if (! ($request->ajax() || $request->expectsJson())) {
-            $request->session()->forget('kode_booking');
-            $request->session()->now('kode_booking', $kode);
-        }
-
-        return view('pelanggan.booking.terkirim');
+        return view('pelanggan.booking.terkirim', ['pengajuanTerkirim' => true]);
     }
 }
