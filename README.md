@@ -1,6 +1,6 @@
 # WEVSNAP — Panduan Implementasi Kolaboratif
 
-> **Status implementasi (2 Desember 2026):** UI pelanggan dan penyimpanan pengajuan booking tersedia. Backend Portal Tim Owner/Admin/Editor sudah terhubung ke UI dan diuji pada branch `feature/team-portal`; lihat [`docs/TEAM_BACKEND.md`](./docs/TEAM_BACKEND.md) untuk fitur, akun demo, migration, hasil tes, dan asumsi yang perlu review. Cek progres publik belum diimplementasikan. Aplikasi belum dinyatakan siap produksi.
+> **Status implementasi (5 Desember 2026):** UI pelanggan dan penyimpanan pengajuan booking tersedia. Backend Portal Tim Owner/Admin/Editor sudah terhubung ke UI; update Editor kini mengalir ke tahap progres pelanggan (booking diterima, sesi foto/video, editing, penyerahan) melalui penugasan yang dikategorikan. Lookup memakai kode booking dan rate limit. Pemakaian kode saja dan klasifikasi tahap adalah pilihan implementasi untuk demo yang masih perlu persetujuan mitra/kelompok. Lihat [`docs/TEAM_BACKEND.md`](./docs/TEAM_BACKEND.md) untuk detail dan batasan. Aplikasi belum dinyatakan siap produksi.
 
 ## Cara menggunakan paket ini
 
@@ -37,7 +37,7 @@
 1. Pondasi proyek Laravel, MySQL, Vite/Tailwind/Alpine.
 2. Halaman **pelanggan**: beranda, portofolio, paket, detail paket, form booking, permintaan terkirim, cek status/progres.
 3. Penyimpanan pengajuan booking, status **Menunggu Konfirmasi**, kode booking unik, dan validasi.
-4. Setelah itu integrasi portal Admin/Owner dan Videografer/Editor sehingga progres pelanggan berasal dari data operasional nyata.
+4. Integrasi Portal Tim dan lookup progres pelanggan tersedia; metode verifikasi kode saja masih menunggu persetujuan mitra/kelompok sebelum produksi.
 
 Baca [`docs/PROJECT_SPEC.md`](./docs/PROJECT_SPEC.md) dan [`docs/FIGMA_CUSTOMER_UI.md`](./docs/FIGMA_CUSTOMER_UI.md) sebelum coding.
 

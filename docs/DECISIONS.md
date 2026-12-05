@@ -13,13 +13,13 @@
 | WhatsApp manual | Sesuai UML | Tombol tautan, tidak ada bot/API otomatis |
 | Hasil disimpan berupa tautan | Sesuai UML | Tidak mengunggah video besar ke server |
 | UI pelanggan ada desktop + mobile | Terlihat di Figma | Responsif, pola visual mengikuti Figma |
-| Desain Figma sudah ada, coding belum dimulai | Status terakhir dari kelompok | Semua implementasi dalam panduan adalah **rencana** |
+| Desain Figma tersedia; aplikasi sudah memiliki UI pelanggan, Portal Tim, dan integrasi progres awal | Status repository per 5 Desember 2026 | Kesiapan produksi dan persetujuan mitra tetap belum dinyatakan |
 
 ## Belum final — perlu diputuskan dan ditulis di sini sebelum coding terkait
 
 | Topik | Usulan default aman | Yang harus dikonfirmasi |
 |---|---|---|
-| Cek progres publik | Kode booking acak + nomor WA tervalidasi, rate limit, pesan error generik | Apakah mitra setuju metode kode+WA, atau memakai tautan token/OTP? |
+| Cek progres publik | Usulan aman: kode booking acak + nomor WA tervalidasi, rate limit, pesan error generik. Implementasi awal memakai kode saja atas pilihan pengguna pada 5 Desember 2026 | Apakah mitra/kelompok menyetujui kode saja, kode+WA, atau tautan token/OTP? |
 | DP/pembayaran | Hanya informasi dan konfirmasi manual, tanpa payment gateway | Langkah DP pada Figma akan dioperasikan bagaimana oleh mitra? |
 | Harga/fasilitas paket | Diambil dari data mitra yang dikonfirmasi, bukan diarang | Paket mana aktif, harga sah, isi layanan final |
 | Testimoni/portofolio | Gunakan aset dan testimoni asli berizin atau placeholder bertanda demo | Persetujuan publikasi konten |
@@ -46,6 +46,22 @@
 - Tambahan data teknis: `persentase_progres` pada penugasan dan snapshot riwayat; status proyek/tugas/hasil mengikuti nilai kontrak yang ada. Waktu operasional WIB.
 - Owner mendapat semua fungsi Admin; Admin tidak dapat mengangkat akun menjadi Owner/Admin. Pengiriman hasil dicatat manual setelah Editor menyerahkan tautan.
 - Detail batasan, skema, route, dan verifikasi: `docs/TEAM_BACKEND.md`. Seluruh poin kapasitas/status operasional tetap perlu review tim/mitra sebelum produksi.
+
+### 2026-12-05 — Integrasi awal lookup progres pelanggan (pilihan pengguna; belum persetujuan mitra/kelompok)
+- Pilihan pengguna: pencarian menggunakan kode booking saja, mengikuti form yang tersedia. Frame Figma dan usulan aman di atas mencatat kode + WhatsApp; perbedaan ini perlu dikonfirmasi sebelum produksi.
+- Implementasi: POST, lima percobaan per menit per IP, respons tidak ditemukan generik, `Cache-Control: no-store`, dan keluaran terbatas pada status booking, nama paket, tanggal yang diajukan, progres rata-rata tugas, serta status penyerahan hasil.
+- Data pelanggan, nomor WhatsApp, lokasi, catatan internal, brief, nama tugas/kru, dan tautan Drive tidak dikirim ke tampilan publik. Tidak ada perubahan skema.
+
+### 2026-12-05 — Klasifikasi tahap progres Editor untuk demo (asumsi implementasi; belum persetujuan mitra/kelompok)
+- Permintaan pengguna: sambungkan update Editor ke tahapan progres yang dilihat pelanggan agar alur dapat diuji end-to-end.
+- Implementasi: Admin/Owner memilih kategori `sesi_foto_video` atau `editing` saat memberi penugasan. Tampilan pelanggan merangkum status dan persentase berdasarkan tugas dalam kategori itu; status booking yang disetujui menjadi tahap booking selesai, dan status hasil tetap mengikuti pencatatan pengiriman manual.
+- Migration penambahan menambahkan `penugasan.tahap_publik` nullable. Tugas lama tanpa kategori tetap tampil sebagai agregat `Pengerjaan proyek`; tugas dan nama Editor tidak dipublikasikan.
+- Ini asumsi pemetaan minimal berdasarkan kontrak tampilan Figma, bukan persetujuan mitra atas proses kerja final. Nilai status booking, tugas, dan hasil tidak diubah atau ditambah.
+
+### 2026-12-05 — Membuka tautan hasil terkirim untuk pelanggan (implementasi demo; belum persetujuan mitra/kelompok)
+- Permintaan pengguna: pelanggan dapat melihat dan membuka tautan hasil dari halaman cek progres.
+- Implementasi: tautan HTTPS ditampilkan pada tahap Penyerahan hasil hanya setelah Owner/Admin mencatat status `terkirim`; tautan `siap_dikirim` atau URL tidak valid tidak ditampilkan. Tidak ada perubahan skema.
+- Lookup tetap memakai kode booking saja sesuai pilihan demo sebelumnya. Kode bertindak sebagai akses ke ringkasan dan tautan hasil; metode ini perlu persetujuan mitra/kelompok dan verifikasi yang lebih kuat sebelum produksi.
 
 
 ```md

@@ -19,6 +19,8 @@ Route::post('/booking', [BookingController::class, 'store'])->name('booking.stor
 Route::get('/booking/terkirim', [BookingController::class, 'terkirim'])->name('booking.terkirim');
 
 Route::get('/cek-progres', [CekProgresController::class, 'form'])->name('cek-progres.form');
-Route::post('/cek-progres', [CekProgresController::class, 'cek'])->name('cek-progres.cek');
+Route::post('/cek-progres', [CekProgresController::class, 'cek'])
+    ->middleware('throttle:5,1')
+    ->name('cek-progres.cek');
 
 require __DIR__.'/team.php';

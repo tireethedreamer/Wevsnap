@@ -56,8 +56,10 @@ Resolusi acuan: **desktop sekitar 1440 px** dan **mobile 390 × 844 px**. Implem
 
 ### Cek progres
 - Figma menyediakan layar pencarian booking, pengisian kode dan nomor WhatsApp, hasil cek progres, dan variasi hasil per tahapan.
+- Implementasi awal 5 Desember 2026 memakai kode booking saja sesuai pilihan pengguna, sehingga berbeda dari rancangan verifikasi kode + WhatsApp pada frame. Ini belum disetujui mitra/kelompok; lihat `DECISIONS.md`.
 - Implementasikan pencarian lewat **POST** agar kredensial akses tidak tersebar lewat URL query log; gunakan rate limit dan error generik, jangan bocorkan informasi milik pelanggan lain.
-- Tampilan tahapan (penerimaan booking, sesi foto/video, editing, upload/pengiriman) dibentuk dari data proyek/tugas yang diizinkan tampil, **bukan array dummy yang selamanya statis**.
+- Tampilan tahapan (penerimaan booking, sesi foto/video, editing, upload/pengiriman) dibentuk dari data proyek/tugas yang diizinkan tampil, **bukan array dummy yang selamanya statis**. Pada implementasi demo, Admin/Owner mengelompokkan penugasan sebagai `sesi_foto_video` atau `editing`; statusnya mengikuti update Editor dan penyerahan mengikuti catatan manual Owner/Admin. Tugas lama tanpa kategori ditampilkan sebagai agregat umum. Pemetaan ini belum disetujui mitra/kelompok.
+- Tautan HTTPS hasil dapat dibuka dari tahap Penyerahan hasil setelah Owner/Admin mencatat status `terkirim`. Tautan yang masih `siap_dikirim` atau tidak valid tetap tersembunyi. Cek kode saja masih asumsi demo dan perlu persetujuan mitra/kelompok sebelum produksi.
 - **Sistem akses berdasarkan kode + WhatsApp merupakan rencana implementasi untuk disetujui**, bukan metode keamanan yang dipastikan dalam dokumen UML. Gunakan kode acak sukar ditebak, normalisasi WA, pembatasan percobaan, serta pertimbangkan tautan bertoken aman jika disetujui.
 
 ### Kontak WhatsApp

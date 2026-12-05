@@ -1,7 +1,6 @@
 @props(['tahapan' => []])
 @php
-    // Optional public presentation data, pending backend integration. Never derive
-    // completion from booking status, stage order, or a default percentage.
+    // The lookup service maps persisted booking, task-stage, and delivery data to public-safe labels.
     $publicStages = collect($tahapan)->filter(fn ($stage) => is_array($stage) && is_string($stage['judul'] ?? null) && trim($stage['judul']) !== '')->values();
     $labels = ['belum_dikerjakan' => 'Belum dikerjakan', 'dikerjakan' => 'Dikerjakan', 'selesai' => 'Selesai'];
 @endphp
@@ -17,6 +16,13 @@
                     <h3>{{ $stage['judul'] }}</h3>
                     @if (!empty($stage['keterangan']))<p>{{ $stage['keterangan'] }}</p>@endif
                     <span class="customer-progress-stage-label">{{ $labels[$stageStatus] ?? 'Status belum tersedia' }}</span>
+                    @if (!empty($stage['tautan_hasil']))
+                        <div class="customer-progress-result-links" aria-label="Hasil yang sudah diserahkan">
+                            @foreach ($stage['tautan_hasil'] as $tautanHasil)
+                                <a href="{{ $tautanHasil }}" target="_blank" rel="noopener noreferrer">Buka tautan hasil {{ $loop->iteration }} ↗</a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </li>
         @endforeach

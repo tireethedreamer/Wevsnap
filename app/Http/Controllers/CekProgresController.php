@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\CekProgresRequest;
+use App\Services\CekProgresService;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class CekProgresController extends Controller
@@ -12,9 +14,20 @@ class CekProgresController extends Controller
         return view('pelanggan.cek-progres.form');
     }
 
-    public function cek(Request $request)
+    public function cek(CekProgresRequest $request, CekProgresService $service): Response
     {
-        // TODO Batch 3: CekProgresRequest + CekProgresService + rate limit
-        abort(501, 'Belum diimplementasikan.');
+        $result = $service->cari($request->validated('kode_booking'));
+        $data = ['pencarianDilakukan' => true];
+
+        if ($result !== null) {
+            $data += [
+                'booking' => $result['booking'],
+                'tahapan' => $result['tahapan'],
+            ];
+        }
+
+        return response()
+            ->view('pelanggan.cek-progres.form', $data, $result === null ? 404 : 200)
+            ->header('Cache-Control', 'no-store, private');
     }
 }

@@ -67,7 +67,8 @@ try {
     await fill('#decision-start', '09:00'); await fill('#decision-end', '12:00');
     await click('.ops-dialog [type="submit"]'); await until('document.querySelector("#ops-dialog-title").textContent === "Booking diterima"');
     await go(bookingPath);
-    assert.match(await evaluate('document.querySelector("#admin-booking-code").value'), /^WVS-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    const bookingCode = await evaluate('document.querySelector("#admin-booking-code").value');
+    assert.match(bookingCode, /^WVS-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     assert.ok(await evaluate(`document.querySelector('a[href*="wa.me"]') !== null`));
     await checkWidths('approved-booking-code');
     await cdp('Browser.grantPermissions', { origin: 'http://127.0.0.1:4186', permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
@@ -84,7 +85,7 @@ try {
     await click('.team-operation-form button'); await until(`location.pathname.match(/proyek\\/\\d+$/) && document.querySelector('form[action$="/penugasan"]')`);
     const projectPath = await evaluate('location.pathname');
     await fill('[name="pengguna_id"]', String(fixture.users.editor.id)); await fill('[name="nama_tugas"]', '[SIMULASI] Editing E2E');
-    await fill('[name="deadline"]', fixture.deadline); await fill('[name="checklist"]', 'Periksa audio');
+    await fill('[name="tahap_publik"]', 'editing'); await fill('[name="deadline"]', fixture.deadline); await fill('[name="checklist"]', 'Periksa audio');
     await click('form[action$="/penugasan"] button'); await until('Array.from(document.querySelectorAll(".team-notice")).some(e => e.textContent.includes("Penugasan"))');
     await checkWidths('project-assignment'); await logout();
 
@@ -105,9 +106,32 @@ try {
     await until('Array.from(document.querySelectorAll(".team-notice")).some(e => e.textContent.includes("Pengiriman"))');
     await go(projectPath + '/ubah'); await fill('[name="status_proyek"]', 'selesai'); await click('.team-operation-form button');
     await until('document.querySelector(".ops-project-detail > .ops-status")?.textContent === "Selesai"');
+    await go('/cek-progres'); await fill('#kode_booking', bookingCode); await click('.customer-progress-primary');
+    await until('Boolean(document.querySelector("[data-booking-summary]"))');
+    const customerStages = await evaluate(`Array.from(document.querySelectorAll(".customer-progress-stage"))
+        .map(stage => stage.innerText.replace(/\\s+/g, " ").trim())`);
+    assert.equal(customerStages.length, 4);
+    assert.match(customerStages[0], /Booking diterima.*Selesai/);
+    assert.match(customerStages[1], /Sesi foto\/video.*Belum dikerjakan/);
+    assert.match(customerStages[2], /Editing.*Selesai/);
+    assert.match(customerStages[3], /Penyerahan hasil.*Selesai/);
+    const customerHtml = await evaluate('document.querySelector(".customer-progress-output").textContent');
+    assert.equal(customerHtml.includes('[SIMULASI] Editing E2E'), false);
+    assert.equal(customerHtml.includes('Editor'), false);
+    const customerResultLink = await evaluate(`(() => {
+        const link = document.querySelector('.customer-progress-result-links a');
+        return link ? { href: link.href, target: link.target, rel: link.rel, text: link.textContent.trim() } : null;
+    })()`);
+    assert.deepEqual(customerResultLink, {
+        href: 'https://example.test/hasil-simulasi',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        text: 'Buka tautan hasil 1 ↗',
+    });
+    await checkWidths('customer-progress-connected');
     await go('/tim/kru/tambah'); await checkWidths('crew-create'); await logout();
     assert.deepEqual(errors, []);
-    await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ result: 'passed', realLaravel: true, isolatedDatabase: true, viewports: [390, 768, 1024, 1440], flow: 'public booking > admin schedule/project/assignment > editor checklist/progress/result > owner manual delivery/completion', browserErrors: errors }, null, 2));
+    await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ result: 'passed', realLaravel: true, isolatedDatabase: true, viewports: [390, 768, 1024, 1440], flow: 'public booking > admin schedule/project/stage assignment > editor checklist/progress/result > owner manual delivery/completion > customer progress lookup', browserErrors: errors }, null, 2));
     console.log('PASS real Laravel booking, login for all roles, schedule, project, assignment, checklist, progress, result, manual delivery, completion, and four viewports.');
 } catch (error) {
     if (browser) {
