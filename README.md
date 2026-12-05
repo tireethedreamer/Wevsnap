@@ -70,6 +70,22 @@ composer run dev
 
 **Catatan:** aktifkan Tailwind CSS dan Alpine.js sesuai dokumentasi versi stabil saat instalasi; jangan menyalin konfigurasi plugin yang tidak kompatibel dari tutorial lama. Laragon/MySQL harus dinyalakan. Jangan commit `.env`, key, password, backup database, atau data pelanggan asli. Commit `composer.lock` dan `package-lock.json`.
 
+## Mencoba login portal tim (lokal)
+
+Login tim tersedia di `/tim/login`. Untuk membuat akun demo, isi `TEAM_DEMO_PASSWORD` di `.env` lokal dengan kata sandi pribadi minimal 12 karakter, lalu jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Gunakan salah satu email berikut dan kata sandi lokal yang tadi diatur:
+
+- `owner@wevsnap.test`
+- `admin@wevsnap.test`
+- `editor@wevsnap.test`
+
+Akun ini hanya untuk environment `local`/`testing`; jangan gunakan atau seed akun demo di production dan jangan commit `.env`. Booking berstatus Menunggu Konfirmasi muncul pada menu **Permintaan Booking** dan hitungan dashboard Admin/Owner. Fitur operasional lain seperti keputusan booking, proyek, dan penugasan belum terhubung.
+
 ## Isi folder
 
 - [`AGENTS.md`](./AGENTS.md) — perintah operasional untuk AI coding.

@@ -14,7 +14,7 @@ class TeamPortalViewTest extends TestCase
         return (new User)->forceFill(['id' => 991, 'name' => 'Pengguna simulasi UI', 'role' => $role]);
     }
 
-    public function test_login_has_no_fake_endpoint_credential_or_privilege_selection(): void
+    public function test_unconfigured_login_view_has_no_fake_endpoint_credential_or_privilege_selection(): void
     {
         $html = view('tim.login')->render();
         $this->assertStringContainsString('Layanan login tim belum tersedia.', $html);

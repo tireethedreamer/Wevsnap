@@ -11,5 +11,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PaketLayananSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call([
+                DemoTeamUsersSeeder::class,
+            ]);
+        }
     }
 }
